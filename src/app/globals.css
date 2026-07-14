@@ -1,0 +1,51 @@
+@import "tailwindcss";
+
+:root {
+  --color-paper: #faf9f6;
+  --color-ink: #10151c;
+  --color-navy-950: #0a1220;
+  --color-navy-900: #0e1b30;
+  --color-navy-800: #14264a;
+  --color-navy-700: #1c3462;
+  --color-navy-600: #294783;
+  --color-brass-500: #a9812f;
+  --color-brass-400: #c39a48;
+  --color-brass-300: #d9bc78;
+  --color-line: #dedad2;
+}
+
+@theme inline {
+  --color-paper: var(--color-paper);
+  --color-ink: var(--color-ink);
+  --color-navy-950: var(--color-navy-950);
+  --color-navy-900: var(--color-navy-900);
+  --color-navy-800: var(--color-navy-800);
+  --color-navy-700: var(--color-navy-700);
+  --color-navy-600: var(--color-navy-600);
+  --color-brass-500: var(--color-brass-500);
+  --color-brass-400: var(--color-brass-400);
+  --color-brass-300: var(--color-brass-300);
+  --color-line: var(--color-line);
+
+  --font-serif: var(--font-source-serif), Georgia, serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+::selection {
+  background: var(--color-brass-300);
+  color: var(--color-ink);
+}
