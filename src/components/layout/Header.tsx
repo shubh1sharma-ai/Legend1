@@ -44,7 +44,7 @@ export function Header() {
           </a>
           <Link
             href="/contact"
-            className="rounded-sm bg-navy-950 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-navy-800"
+            className="rounded-sm bg-brass-500 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brass-400"
           >
             Get in Touch
           </Link>

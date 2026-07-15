@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Container } from "@/components/ui/Container";
 import { Section } from "@/components/ui/Section";
-import { getPerson, people } from "@/lib/data/people";
+import { getPerson } from "@/lib/data/people";
 import { site } from "@/lib/data/site";
 
-export function generateStaticParams() {
-  return people.map((person) => ({ slug: person.slug }));
-}
+// Admin-managed content — rendered per-request rather than pre-built, so
+// profile edits show up immediately without a redeploy.
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
@@ -16,7 +17,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const person = getPerson(slug);
+  const person = await getPerson(slug);
   if (!person) return {};
   return {
     title: person.name,
@@ -39,7 +40,7 @@ export default async function PersonPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const person = getPerson(slug);
+  const person = await getPerson(slug);
   if (!person) notFound();
 
   return (
@@ -47,9 +48,19 @@ export default async function PersonPage({
       <section className="bg-navy-950 text-white">
         <Container className="py-20 md:py-28">
           <div className="flex flex-col items-start gap-8 md:flex-row md:items-center">
-            <div className="flex h-24 w-24 flex-shrink-0 items-center justify-center rounded-full bg-white/10 font-serif text-3xl text-white">
-              {initials(person.name)}
-            </div>
+            {person.photoUrl ? (
+              <Image
+                src={person.photoUrl}
+                alt={person.name}
+                width={96}
+                height={96}
+                className="h-24 w-24 flex-shrink-0 rounded-full object-cover"
+              />
+            ) : (
+              <div className="flex h-24 w-24 flex-shrink-0 items-center justify-center rounded-full bg-white/10 font-serif text-3xl text-white">
+                {initials(person.name)}
+              </div>
+            )}
             <div>
               <p className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.2em] text-brass-300">
                 <span className="h-px w-8 bg-brass-300" aria-hidden="true" />

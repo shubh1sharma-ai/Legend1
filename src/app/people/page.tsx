@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import { Container } from "@/components/ui/Container";
 import { Section, SectionHeading } from "@/components/ui/Section";
 import { PersonCard } from "@/components/PersonCard";
-import { people, personGroups } from "@/lib/data/people";
+import { getPeople, personGroups } from "@/lib/data/people";
+
+// This page is backed by the admin-managed database (see docs/PHASE_2_ADMIN.md)
+// rather than static data, so edits in /admin show up without a rebuild.
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Our People",
@@ -10,7 +14,9 @@ export const metadata: Metadata = {
     "Meet the partners, advisors, and associates of Indo Legal Services.",
 };
 
-export default function PeoplePage() {
+export default async function PeoplePage() {
+  const people = await getPeople();
+
   return (
     <>
       <section className="bg-navy-950 text-white">

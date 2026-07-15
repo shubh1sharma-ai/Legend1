@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Section, SectionHeading } from "@/components/ui/Section";
 import { Container } from "@/components/ui/Container";
 import { practiceAreas } from "@/lib/data/practice-areas";
@@ -106,6 +107,29 @@ export default function AboutPage() {
             >
               {forum}
             </span>
+          ))}
+        </div>
+      </Section>
+
+      <Section className="bg-white">
+        <SectionHeading eyebrow="More About the Firm" title="Explore further" />
+        <div className="mt-10 grid gap-6 sm:grid-cols-3">
+          {[
+            { href: "/notable-matters", label: "Notable Matters", body: "A sense of the matters our teams handle." },
+            { href: "/clients", label: "Clients", body: "Sectors and clients we advise." },
+            { href: "/testimonials", label: "Testimonials", body: "What clients say about working with us." },
+          ].map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="group rounded-sm border border-line bg-paper p-6 transition-colors hover:border-navy-950"
+            >
+              <h3 className="font-serif text-lg text-navy-950">{item.label}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-ink/60">{item.body}</p>
+              <span className="mt-4 inline-block text-sm font-semibold text-navy-950 opacity-0 transition-opacity group-hover:opacity-100">
+                View →
+              </span>
+            </Link>
           ))}
         </div>
       </Section>

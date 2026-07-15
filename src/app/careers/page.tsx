@@ -80,7 +80,7 @@ export default function CareersPage() {
                 href={`mailto:${site.email}?subject=${encodeURIComponent(
                   `Application: ${opening.title}`,
                 )}`}
-                className="whitespace-nowrap rounded-sm bg-navy-950 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-navy-800"
+                className="whitespace-nowrap rounded-sm bg-brass-500 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brass-400"
               >
                 Apply Now
               </a>

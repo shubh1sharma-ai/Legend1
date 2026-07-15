@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import { Container } from "@/components/ui/Container";
 import { Section } from "@/components/ui/Section";
 import { InsightCard } from "@/components/InsightCard";
-import { insights } from "@/lib/data/insights";
+import { getInsights } from "@/lib/data/insights";
+
+// Admin-managed content — rendered per-request so newly published articles
+// appear immediately without a rebuild.
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Insights",
@@ -10,7 +14,9 @@ export const metadata: Metadata = {
     "Analysis and updates from Indo Legal Services' practice groups.",
 };
 
-export default function InsightsPage() {
+export default async function InsightsPage() {
+  const insights = await getInsights();
+
   return (
     <>
       <section className="bg-navy-950 text-white">

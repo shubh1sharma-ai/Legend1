@@ -1,17 +1,26 @@
 @import "tailwindcss";
 
+/*
+  Brand palette from ILS logo:
+  - Teal     #009890  (accent / CTAs)
+  - Slate    #789088  (secondary)
+  - Charcoal #303838  (ink / dark surfaces)
+*/
+
 :root {
-  --color-paper: #faf9f6;
-  --color-ink: #10151c;
-  --color-navy-950: #0a1220;
-  --color-navy-900: #0e1b30;
-  --color-navy-800: #14264a;
-  --color-navy-700: #1c3462;
-  --color-navy-600: #294783;
-  --color-brass-500: #a9812f;
-  --color-brass-400: #c39a48;
-  --color-brass-300: #d9bc78;
-  --color-line: #dedad2;
+  --color-paper: #f7faf9;
+  --color-ink: #303838;
+  --color-navy-950: #1a2222;
+  --color-navy-900: #242c2c;
+  --color-navy-800: #303838;
+  --color-navy-700: #3d4848;
+  --color-navy-600: #4a5757;
+  --color-brass-500: #009890;
+  --color-brass-400: #00a89f;
+  --color-brass-300: #33c4bc;
+  --color-brass-200: #98d8d0;
+  --color-line: #d0d8d6;
+  --color-slate: #789088;
 }
 
 @theme inline {
@@ -25,7 +34,9 @@
   --color-brass-500: var(--color-brass-500);
   --color-brass-400: var(--color-brass-400);
   --color-brass-300: var(--color-brass-300);
+  --color-brass-200: var(--color-brass-200);
   --color-line: var(--color-line);
+  --color-slate: var(--color-slate);
 
   --font-serif: var(--font-source-serif), Georgia, serif;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;

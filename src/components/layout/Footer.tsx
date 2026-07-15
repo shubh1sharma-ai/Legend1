@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { Container } from "@/components/ui/Container";
 import { practiceAreas } from "@/lib/data/practice-areas";
-import { primaryNav } from "@/lib/data/nav";
+import { footerNav, legalNav } from "@/lib/data/nav";
 import { site } from "@/lib/data/site";
+import { Logo } from "./Logo";
 
 export function Footer() {
   const featuredAreas = practiceAreas.slice(0, 6);
@@ -12,9 +13,7 @@ export function Footer() {
     <footer className="border-t border-navy-900 bg-navy-950 text-white">
       <Container className="grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-4">
         <div>
-          <span className="font-serif text-xl font-semibold text-white">
-            Indo Legal Services
-          </span>
+          <Logo inverted />
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/60">
             {site.positioning}
           </p>
@@ -49,7 +48,7 @@ export function Footer() {
             <li>
               <Link
                 href="/practice-areas"
-                className="font-medium text-brass-300 hover:text-brass-200"
+                className="font-medium text-brass-300 hover:text-white"
               >
                 View all practice areas →
               </Link>
@@ -62,7 +61,7 @@ export function Footer() {
             Firm
           </h3>
           <ul className="mt-5 space-y-3 text-sm text-white/70">
-            {primaryNav.map((item) => (
+            {footerNav.map((item) => (
               <li key={item.href}>
                 <Link href={item.href} className="hover:text-white">
                   {item.label}
@@ -99,9 +98,24 @@ export function Footer() {
       </Container>
 
       <div className="border-t border-white/10">
-        <Container className="flex flex-col gap-2 py-6 text-xs text-white/50 md:flex-row md:items-center md:justify-between">
+        <Container className="flex flex-col gap-4 py-6 text-xs text-white/50 md:flex-row md:items-center md:justify-between">
           <p>© {year} Indo Legal Services. All rights reserved.</p>
-          <p>Attorney Advertising. Prior results do not guarantee a similar outcome.</p>
+          <div className="flex flex-wrap gap-x-5 gap-y-2">
+            {legalNav.map((item) => (
+              <Link key={item.href} href={item.href} className="hover:text-white">
+                {item.label}
+              </Link>
+            ))}
+          </div>
+        </Container>
+        <Container className="pb-6 text-xs text-white/40">
+          <p>
+            This website does not constitute advertising or solicitation.{" "}
+            <Link href="/disclaimer" className="underline hover:text-white/70">
+              Read our full disclaimer
+            </Link>
+            . Prior results do not guarantee a similar outcome.
+          </p>
         </Container>
       </div>
     </footer>

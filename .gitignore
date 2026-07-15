@@ -39,3 +39,11 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local file storage (Phase 0) — user-uploaded content, not source
+/storage/uploads/*
+!/storage/uploads/.gitkeep
+
+# prisma — generated client is rebuilt via `npm install` (postinstall) / `prisma generate`
+/src/generated/prisma
+/prisma/migrations/dev.db*

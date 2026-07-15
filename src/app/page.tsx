@@ -5,9 +5,13 @@ import { PracticeAreaCard } from "@/components/PracticeAreaCard";
 import { PersonCard } from "@/components/PersonCard";
 import { InsightCard } from "@/components/InsightCard";
 import { practiceAreas } from "@/lib/data/practice-areas";
-import { people } from "@/lib/data/people";
-import { insights } from "@/lib/data/insights";
+import { getPeople } from "@/lib/data/people";
+import { getInsights } from "@/lib/data/insights";
 import { site } from "@/lib/data/site";
+
+// People and Insights sections are admin-managed (see docs/PHASE_2_ADMIN.md),
+// so this page renders per-request rather than at build time.
+export const dynamic = "force-dynamic";
 
 const yearsActive = new Date().getFullYear() - site.founded;
 
@@ -33,7 +37,9 @@ const heroStats = [
   { value: "5", label: "Courts & Tribunals" },
 ];
 
-export default function HomePage() {
+export default async function HomePage() {
+  const [people, insights] = await Promise.all([getPeople(), getInsights()]);
+
   const featuredAreas = practiceAreas.slice(0, 6);
   const leadership = people.filter((p) => p.group === "Leadership").slice(0, 3);
   const latestInsights = insights.slice(0, 3);
@@ -66,7 +72,7 @@ export default function HomePage() {
           <div className="mt-10 flex flex-wrap gap-4">
             <Link
               href="/practice-areas"
-              className="rounded-sm bg-white px-6 py-3 text-sm font-semibold text-navy-950 transition-colors hover:bg-brass-300"
+              className="rounded-sm bg-brass-500 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-brass-400"
             >
               Explore Practice Areas
             </Link>
@@ -212,7 +218,7 @@ export default function HomePage() {
           </div>
           <Link
             href="/contact"
-            className="whitespace-nowrap rounded-sm bg-white px-6 py-3 text-sm font-semibold text-navy-950 transition-colors hover:bg-brass-300"
+            className="whitespace-nowrap rounded-sm bg-brass-500 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-brass-400"
           >
             Contact Us
           </Link>

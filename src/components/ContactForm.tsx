@@ -99,7 +99,7 @@ export function ContactForm() {
 
       <button
         type="submit"
-        className="rounded-sm bg-navy-950 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-navy-800"
+        className="rounded-sm bg-brass-500 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-brass-400"
       >
         Send Enquiry
       </button>
