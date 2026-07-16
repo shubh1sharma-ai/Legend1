@@ -1,5 +1,5 @@
 import { config } from "dotenv";
-import { defineConfig, env } from "prisma/config";
+import { defineConfig } from "prisma/config";
 
 // Prefer .env.local (Next.js convention); fall back to .env for CI/production.
 config({ path: ".env.local" });
@@ -21,6 +21,6 @@ export default defineConfig({
     seed: "tsx prisma/seed.ts",
   },
   datasource: {
-    url: env("DIRECT_URL"),
+    url: process.env.DIRECT_URL || "postgresql://placeholder-for-prisma-generate:5432/db",
   },
 });

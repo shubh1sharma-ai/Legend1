@@ -12,8 +12,8 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:studio": "prisma studio",
-    "db:seed": "node --env-file=.env.local --import tsx prisma/seed.ts",
-    "db:migrate:neon": "node --env-file=.env.local scripts/apply-migrations-neon.cjs"
+    "db:seed": "tsx prisma/seed.ts",
+    "db:migrate:neon": "node scripts/apply-migrations-neon.cjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.1.0",

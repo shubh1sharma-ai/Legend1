@@ -3,8 +3,11 @@
  * Used when TCP :5432 is blocked (common on corporate/VPN networks) so
  * `prisma migrate dev` can't reach Neon directly.
  *
- * Run: node --env-file=.env.local scripts/apply-migrations-neon.cjs
+ * Run: node scripts/apply-migrations-neon.cjs
  */
+require("dotenv").config({ path: ".env.local" });
+require("dotenv").config({ path: ".env" });
+
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
