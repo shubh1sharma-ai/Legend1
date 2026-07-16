@@ -1,0 +1,196 @@
+{
+  "meta": {
+    "siteName": "Indo Legal Services",
+    "defaultTitle": "Indo Legal Services | Corporate Law Firm, Delhi",
+    "defaultDescription": "Indo Legal Services is a Delhi-headquartered corporate law firm advising Indian and international businesses on transactions, regulation, and disputes."
+  },
+  "nav": {
+    "about": "About Us",
+    "practiceAreas": "Practice Areas",
+    "people": "Our People",
+    "insights": "Insights",
+    "careers": "Careers",
+    "contact": "Contact",
+    "notableMatters": "Notable Matters",
+    "clients": "Clients",
+    "testimonials": "Testimonials",
+    "gallery": "Gallery",
+    "privacy": "Privacy Policy",
+    "terms": "Terms & Conditions",
+    "disclaimer": "Disclaimer"
+  },
+  "common": {
+    "getInTouch": "Get in Touch",
+    "contactUs": "Contact Us",
+    "viewAllPracticeAreas": "View all practice areas →",
+    "viewAllPeople": "View all our people →",
+    "viewAllInsights": "View all insights →",
+    "moreAboutFirm": "More about our firm →",
+    "applyNow": "Apply Now",
+    "sendEnquiry": "Send Enquiry",
+    "office": "Office",
+    "officeHours": "Office Hours",
+    "language": "Language",
+    "english": "English",
+    "hindi": "हिन्दी",
+    "copyright": "© {year} Indo Legal Services. All rights reserved.",
+    "disclaimerBlurb": "This website does not constitute advertising or solicitation.",
+    "readDisclaimer": "Read our full disclaimer"
+  },
+  "home": {
+    "eyebrow": "Corporate & Commercial Law · New Delhi",
+    "heroTagline": "Redefining Legal Assistance.",
+    "heroExtra": "We advise clients across transactions, regulation, and disputes, with the responsiveness of a firm that keeps you informed at every step.",
+    "practiceEyebrow": "Practice Areas",
+    "practiceTitle": "Advice across the full commercial lifecycle",
+    "practiceDescription": "From structuring a transaction to defending it in court, our practice groups work together rather than in silos.",
+    "howWeWorkEyebrow": "How We Work",
+    "howWeWorkTitle": "Built around how clients actually want to be represented",
+    "howWeWorkDescription": "Legal advice is only useful if it reaches you on time and in a form you can act on.",
+    "aboutEyebrow": "About the Firm",
+    "aboutTitle": "A Delhi practice built on direct relationships",
+    "aboutP1": "Indo Legal Services was founded in {founded} and has grown into a full-service practice spanning corporate advisory, transactional work, and litigation. Our lawyers appear before the Supreme Court of India, the High Courts, the National Company Law Tribunal and its Appellate Tribunal, the Debt Recovery Tribunal, and the Competition Commission of India.",
+    "aboutP2": "We are structured deliberately as a single, connected office — it keeps partners close to every matter and close to every client, even as the firm grows its reach across India.",
+    "peopleEyebrow": "Our People",
+    "peopleTitle": "Meet the partners leading our practice",
+    "insightsEyebrow": "Insights",
+    "insightsTitle": "Recent thinking from our practice groups",
+    "ctaTitle": "Speak with our team about your matter",
+    "ctaBody": "Tell us what you're working on and we'll connect you with the right practice group.",
+    "fallbackDiff": [
+      {
+        "title": "Direct partner access",
+        "body": "Matters are led by partners, not handed off — you work directly with the lawyer accountable for the outcome."
+      },
+      {
+        "title": "Structured client updates",
+        "body": "Hearing-based and milestone-based updates by email or WhatsApp, so you always know where a matter stands."
+      },
+      {
+        "title": "Secure case access",
+        "body": "Password-protected access to your case files and documents, available whenever you need them."
+      }
+    ]
+  },
+  "about": {
+    "title": "About Us",
+    "metaDescription": "Indo Legal Services is a Delhi-headquartered corporate law firm founded in 2013, advising on transactions, regulation, and disputes.",
+    "eyebrow": "About Us",
+    "headline": "A Delhi practice built on direct relationships",
+    "lead": "Founded in 2013, Indo Legal Services advises Indian and international businesses on corporate, transactional, and dispute matters — with partners who stay close to every engagement.",
+    "valuesEyebrow": "How we work",
+    "valuesTitle": "What clients can expect",
+    "values": [
+      {
+        "title": "Partner-led matters",
+        "body": "Every engagement is led by a partner who remains accountable for it — advice isn't handed down through layers."
+      },
+      {
+        "title": "Commercial, not academic",
+        "body": "We advise on what a client can act on, not just what the law permits — legal analysis in service of a business decision."
+      },
+      {
+        "title": "Transparent by default",
+        "body": "Clients receive structured updates as a matter of course, not only when they ask for one."
+      }
+    ],
+    "storyTitle": "Our story",
+    "storyP1": "Indo Legal Services began as a focused Delhi practice and has grown into a full-service firm spanning corporate advisory, transactions, and litigation. Our lawyers appear before the Supreme Court of India, the High Courts, NCLT/NCLAT, the Debt Recovery Tribunal, and the Competition Commission of India.",
+    "storyP2": "We remain structured as a single, connected office so partners stay close to every matter and every client — even as our work reaches across India.",
+    "exploreTitle": "Explore the firm",
+    "explore": [
+      {
+        "href": "/notable-matters",
+        "label": "Notable Matters",
+        "body": "A sense of the matters our teams handle."
+      },
+      {
+        "href": "/clients",
+        "label": "Clients",
+        "body": "Sectors and clients we advise."
+      },
+      {
+        "href": "/testimonials",
+        "label": "Testimonials",
+        "body": "What clients say about working with us."
+      }
+    ]
+  },
+  "contact": {
+    "title": "Contact Us",
+    "metaDescription": "Get in touch with Indo Legal Services in Delhi.",
+    "eyebrow": "Contact Us",
+    "headline": "Let's talk about your matter",
+    "officeTitle": "Our Office",
+    "enquiryTitle": "Send an Enquiry",
+    "enquiryLead": "We'll route your enquiry to the right practice group.",
+    "name": "Name",
+    "email": "Email",
+    "practiceArea": "Practice area",
+    "message": "How can we help?",
+    "selectPractice": "Select a practice area",
+    "sentHint": "Your email client should now open with this enquiry addressed to our team. If it doesn't, write to us directly at"
+  },
+  "practiceAreas": {
+    "title": "Practice Areas",
+    "metaDescription": "Corporate, transactional, and dispute practice groups at Indo Legal Services.",
+    "eyebrow": "Practice Areas",
+    "headline": "Advice across the full commercial lifecycle",
+    "lead": "From structuring a transaction to defending it in court, our practice groups work together rather than in silos.",
+    "corporate": "Corporate & Transactional",
+    "disputes": "Disputes & Regulatory",
+    "capabilities": "Capabilities",
+    "forums": "Forums",
+    "discussMatter": "Discuss your matter",
+    "areas": {
+      "mergers-and-acquisitions": {
+        "name": "Mergers & Acquisitions",
+        "summary": "Structuring, negotiating, and closing acquisitions, mergers, joint ventures, and divestitures for Indian and cross-border clients."
+      },
+      "private-equity-and-venture-capital": {
+        "name": "Private Equity & Venture Capital",
+        "summary": "Representing funds, founders, and portfolio companies through investment rounds, governance, and exits."
+      },
+      "banking-and-finance": {
+        "name": "Banking & Finance",
+        "summary": "Advising lenders and borrowers on financing arrangements, security structures, and project finance."
+      },
+      "capital-markets": {
+        "name": "Capital Markets",
+        "summary": "Counsel on public and private capital raises, listing obligations, and securities regulation."
+      },
+      "competition-law-and-antitrust": {
+        "name": "Competition Law & Antitrust",
+        "summary": "Merger control, antitrust advisory, and proceedings before the Competition Commission of India."
+      },
+      "intellectual-property": {
+        "name": "Intellectual Property",
+        "summary": "Counsel on IP protection, licensing, and disputes."
+      },
+      "data-privacy-and-technology": {
+        "name": "Data Privacy & Technology",
+        "summary": "Advice on data protection, technology contracts, and digital regulation."
+      },
+      "employment-and-labour": {
+        "name": "Employment & Labour",
+        "summary": "Employment contracts, workplace policies, and dispute support for employers and senior executives."
+      },
+      "commercial-litigation": {
+        "name": "Commercial Litigation",
+        "summary": "Representing clients in commercial disputes before courts and tribunals across India."
+      },
+      "arbitration-and-mediation": {
+        "name": "Arbitration & Mediation",
+        "summary": "Domestic and international arbitration, mediation, and alternative dispute resolution."
+      },
+      "insolvency-and-restructuring": {
+        "name": "Insolvency & Restructuring",
+        "summary": "IBC proceedings, restructuring advice, and representation before the NCLT and NCLAT."
+      },
+      "white-collar-crime-and-regulatory-enforcement": {
+        "name": "White Collar Crime & Regulatory Enforcement",
+        "summary": "Internal investigations, regulatory inquiries, and defence in white-collar matters."
+      }
+    }
+  }
+}

@@ -129,68 +129,69 @@ Each phase should be **approved before implementation**. Suggested order balance
 
 ---
 
-### Phase 3 — Advanced admin (Professional Plus)
+### Phase 3 — Advanced admin (Professional Plus) ✅ Complete (monorepo)
 **Goal:** Elevated content control matching the ₹50k upgrade.
 
 #### 3A — Website content & metrics
-- [ ] Edit general site information  
-- [ ] Edit homepage sections / hero copy / CTAs  
-- [ ] Update contact information (phone, email, address, hours)  
-- [ ] Metrics CRUD (cases, clients, years, success rate, offices, team size, awards, etc.)  
-- [ ] Bind metrics to all public counters/stats  
+- [x] Edit general site information  
+- [x] Edit homepage sections / hero copy / CTAs  
+- [x] Update contact information (phone, email, address, hours)  
+- [x] Metrics CRUD (cases, clients, years, success rate, offices, team size, awards, etc.)  
+- [x] Bind metrics to all public counters/stats  
 
 #### 3B — Careers & testimonials
-- [ ] Job openings: add / edit / remove  
-- [ ] Testimonials: add / edit / delete  
-- [ ] Wire Careers + Testimonials public pages  
+- [x] Job openings: add / edit / remove  
+- [x] Testimonials: add / edit / delete  
+- [x] Wire Careers + Testimonials public pages  
 
 #### 3C — Clients & gallery
-- [ ] Client showcase: logos, info, images — add / update / remove  
-- [ ] Gallery: upload / delete / organize  
-- [ ] Wire Clients + Gallery public pages  
+- [x] Client showcase: logos, info, images — add / update / remove  
+- [x] Gallery: upload / delete / organize  
+- [x] Wire Clients + Gallery public pages  
 
-**Exit criteria:** Almost every dynamic section editable from admin without code changes.
+**Exit criteria:** Almost every dynamic section editable from admin without code changes. — Done in `apps/api` + `apps/admin` + `apps/web` (2026-07-16).
 
 ---
 
-### Phase 4 — Multi-language (EN / HI)
+### Phase 4 — Multi-language (EN / HI) ✅ Complete (routing + priority copy)
 **Goal:** Visitors can switch between English and Hindi.
 
-- [ ] Language toggle in header  
-- [ ] English + Hindi content strategy (fields vs separate pages)  
-- [ ] Translate / enter Hindi for priority pages (Home, About, Practice Areas, Contact at minimum)  
-- [ ] Persist language preference (optional)  
-- [ ] SEO for both languages (`hreflang`, localized slugs if required)  
+- [x] Language toggle in header  
+- [x] English + Hindi content strategy (fields vs separate pages) — **dictionaries + `/en` `/hi` prefixes**; CMS bilingual fields deferred  
+- [x] Translate / enter Hindi for priority pages (Home, About, Practice Areas, Contact at minimum)  
+- [x] Persist language preference (optional) — `ils_locale` cookie via `proxy.ts`  
+- [x] SEO for both languages (`hreflang`, localized slugs if required) — locale prefixes + `alternates.languages`  
 
-**Exit criteria:** Toggle works; key pages available in both languages.
+**Exit criteria:** Toggle works; key pages available in both languages. — See [`PHASE_4_I18N.md`](./PHASE_4_I18N.md).
 
 ---
 
-### Phase 5 — SEO, performance, security
+### Phase 5 — SEO, performance, security ✅ Complete
 **Goal:** Proposal “Included Services” quality bar.
 
-- [ ] Metadata per page, Open Graph, Twitter cards  
-- [ ] `sitemap.xml` + `robots.txt`  
-- [ ] Structured data where useful (Organization, LegalService, Article, JobPosting)  
-- [ ] Image optimization & lazy loading review  
-- [ ] Performance pass (Core Web Vitals)  
-- [ ] Security basics (headers, admin hardening, form spam protection)  
+- [x] Metadata per page, Open Graph, Twitter cards  
+- [x] `sitemap.xml` + `robots.txt`  
+- [x] Structured data where useful (Organization, LegalService, Article, JobPosting)  
+- [x] Image optimization & lazy loading review  
+- [x] Performance pass (Core Web Vitals) — ISR `revalidate=60`, font swap, image optimization  
+- [x] Security basics (headers, admin hardening, form spam protection)  
 
-**Exit criteria:** SEO/performance checklist signed off.
+**Exit criteria:** SEO/performance checklist signed off. — See [`PHASE_5_SEO_PERF_SECURITY.md`](./PHASE_5_SEO_PERF_SECURITY.md).
 
 ---
 
-### Phase 6 — Deployment, training & handoff
+### Phase 6 — Deployment, training & handoff ✅ Handoff pack ready — live cutover pending you
 **Goal:** Live site on client server + team independence.
 
-- [ ] Production deploy on client hosting  
-- [ ] DNS / SSL / email form delivery verification  
-- [ ] Admin panel training session  
-- [ ] Short admin user guide  
-- [ ] Backups & update notes  
-- [ ] Start **6-month premium support** window  
+- [x] Production deploy docs + templates (PM2, Nginx, `deploy.sh`) — see [`PHASE_6_DEPLOYMENT.md`](./PHASE_6_DEPLOYMENT.md)  
+- [x] DNS / SSL / email verification **checklist** (execution waits on domain/VPS) — [`PENDING.md`](./PENDING.md)  
+- [ ] Admin panel training session _(schedule — you)_  
+- [x] Short admin user guide — [`ADMIN_USER_GUIDE.md`](./ADMIN_USER_GUIDE.md)  
+- [x] Backups & update notes — in Phase 6 deploy doc  
+- [ ] Start **6-month premium support** window _(starts on go-live day — you record date)_  
 
-**Exit criteria:** Site live; client can operate admin; support period starts.
+**Exit criteria:** Site live; client can operate admin; support period starts.  
+**Blocked on:** items in [`PENDING.md`](./PENDING.md) (VPS, DNS, secrets, content sign-off).
 
 ---
 
@@ -220,6 +221,8 @@ Phase 6  Deploy + Train + 6-month support
 | --- | --- | --- | --- |
 | 2026-07-15 | Brand colors + logo applied to draft site | — | Teal `#009890`, charcoal `#303838`, slate `#789088` |
 | 2026-07-15 | Roadmap drafted from ₹50k Professional Plus proposal | — | Awaiting phase approvals before CMS work |
+| 2026-07-16 | Split into monorepo `apps/web`, `apps/admin`, `apps/api` | — | Fully isolated; Node Express API |
+| 2026-07-17 | Phases 3–5 complete; Phase 6 handoff pack written | — | Live deploy waits on [`PENDING.md`](./PENDING.md) |
 
 ---
 

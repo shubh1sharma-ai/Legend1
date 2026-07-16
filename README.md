@@ -1,30 +1,86 @@
-# Indo Legal Services — Website
+# ILS Website — three independently runnable apps
 
-Next.js (App Router, TypeScript, Tailwind CSS v4) rebuild of the Indo Legal Services marketing site.
-
-## Getting Started
-
-```bash
-npm install
-npm run dev
+```text
+apps/
+  web/     Public marketing site (Next.js)     → http://localhost:3000
+  admin/   Admin panel (Next.js)               → http://localhost:3001
+  api/     Backend API (Node.js + Express)     → http://localhost:4000
+deploy/    PM2 / Nginx / update script templates
+docs/      Roadmaps, admin guide, pending checklist
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Each app has its **own** `package.json`, dependencies, and `.env.local`. There is no shared code package — they talk only over HTTP.
+
+## Prerequisites
+
+- Node.js 20+
+- Neon Postgres credentials in `apps/api/.env.local`
+
+## Setup (local)
 
 ```bash
-npm run build   # production build
-npm run lint    # eslint
+# 1. Backend
+cp apps/api/.env.local.example apps/api/.env.local
+# fill DATABASE_URL, DIRECT_URL, AUTH_SECRET, ADMIN_SEED_*
+cd apps/api && npm install
+# macOS TLS (if needed):
+#   export NODE_EXTRA_CA_CERTS=/tmp/system-roots.pem
+npm run db:migrate:neon   # or npm run db:migrate if :5432 works
+npm run db:seed
+
+# 2. Public site
+cp apps/web/.env.local.example apps/web/.env.local
+cd ../web && npm install
+
+# 3. Admin
+cp apps/admin/.env.local.example apps/admin/.env.local
+cd ../admin && npm install
 ```
 
-## Structure
+## Run locally (three terminals)
 
-- `src/app/` — routes: home, `about`, `practice-areas` (+ `[slug]`), `people` (+ `[slug]`), `insights`, `careers`, `contact`
-- `src/lib/data/` — content as typed data (`practice-areas.ts`, `people.ts`, `insights.ts`, `careers.ts`, `site.ts`, `nav.ts`) — edit these to update site copy without touching page markup
-- `src/components/` — shared UI (`ui/` layout primitives, `layout/` header & footer, cards)
+```bash
+cd apps/api && npm run dev      # :4000
+cd apps/web && npm run dev      # :3000
+cd apps/admin && npm run dev    # :3001
+```
 
-## Content still needed from the firm
+Or from the repo root after installs:
 
-- **Photography** — the site currently ships without lawyer photos or office imagery; `PersonCard`/person pages fall back to initials avatars.
-- **Insights** — `src/lib/data/insights.ts` holds placeholder article teasers; replace with real published articles.
-- **Testimonials** — intentionally left out of this rebuild (no verified quote text was available to carry over from the old site); add a testimonials section once the firm supplies attributable quotes.
-- **Associate bios** — several team members in `people.ts` only have a name and title; expand as bios become available.
+```bash
+npm run dev:api
+npm run dev:web
+npm run dev:admin
+```
+
+## Languages (public site)
+
+- English: http://localhost:3000/en  
+- Hindi: http://localhost:3000/hi  
+- Visiting `/` redirects via `proxy.ts` (cookie `ils_locale`, then `Accept-Language`)
+
+## Admin login
+
+- URL: http://localhost:3001/login  
+- Credentials: `ADMIN_SEED_EMAIL` / `ADMIN_SEED_PASSWORD` from `apps/api/.env.local`  
+- Guide: [`docs/ADMIN_USER_GUIDE.md`](./docs/ADMIN_USER_GUIDE.md)
+
+## Production
+
+- Deploy runbook: [`docs/PHASE_6_DEPLOYMENT.md`](./docs/PHASE_6_DEPLOYMENT.md)  
+- Templates: `deploy/ecosystem.config.cjs`, `deploy/nginx.conf.example`, `deploy/deploy.sh`  
+- **Your action items:** [`docs/PENDING.md`](./docs/PENDING.md)
+
+```bash
+npm run install:all
+npm run build:all
+# then PM2 + Nginx as documented in PHASE_6_DEPLOYMENT.md
+```
+
+## Architecture
+
+| App | Responsibility |
+| --- | --- |
+| `apps/api` | Prisma, Neon, JWT auth, people/insights CRUD, file uploads |
+| `apps/web` | Public pages (`/en`, `/hi`); fetches API for CMS content |
+| `apps/admin` | Admin UI; calls `/api/auth/*` and `/api/admin/*` with Bearer JWT |

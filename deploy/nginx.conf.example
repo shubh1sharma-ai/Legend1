@@ -1,0 +1,82 @@
+# Example Nginx reverse-proxy for ILS (three upstreams).
+# Copy to /etc/nginx/sites-available/ils and adjust hostnames.
+# After Certbot, it will usually rewrite this file to add SSL blocks.
+
+# --- Upstreams (local Node processes via PM2) ---
+upstream ils_web {
+    server 127.0.0.1:3000;
+    keepalive 8;
+}
+
+upstream ils_admin {
+    server 127.0.0.1:3001;
+    keepalive 8;
+}
+
+upstream ils_api {
+    server 127.0.0.1:4000;
+    keepalive 8;
+}
+
+# --- Public site ---
+server {
+    listen 80;
+    listen [::]:80;
+    server_name www.example.com example.com;
+
+    # Redirect apex → www (optional; flip if you prefer apex)
+    if ($host = example.com) {
+        return 301 http://www.example.com$request_uri;
+    }
+
+    location / {
+        proxy_pass http://ils_web;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+    }
+}
+
+# --- Admin ---
+server {
+    listen 80;
+    listen [::]:80;
+    server_name admin.example.com;
+
+    location / {
+        proxy_pass http://ils_admin;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+    }
+}
+
+# --- API ---
+server {
+    listen 80;
+    listen [::]:80;
+    server_name api.example.com;
+
+    client_max_body_size 10m;
+
+    location / {
+        proxy_pass http://ils_api;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+
+# TLS (after certbot):
+#   sudo certbot --nginx -d www.example.com -d example.com \
+#     -d admin.example.com -d api.example.com

@@ -1,6 +1,8 @@
 # Phase 2 — Admin Panel: Lawyers & Insights
 
 > **Status:** Complete and verified against live Neon (2026-07-16). Migrations, seed, public People/Insights pages, and authenticated admin listing all pass end-to-end.
+>
+> **Architecture update (same day):** The monolith was split into three isolated apps — `apps/api` (Express + Prisma + JWT), `apps/web` (public Next.js on :3000), `apps/admin` (admin Next.js on :3001). Paths below describe the pre-split layout; current equivalents live under those apps (auth is Bearer JWT in `localStorage`, not cookies). See root `README.md`.
 
 ---
 
