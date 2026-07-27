@@ -1,89 +1,156 @@
-import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { isLocale, type Locale } from "@/lib/i18n/config";
 import Image from "next/image";
+import { notFound } from "next/navigation";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { ImageSlot } from "@/components/media/Placeholders";
 import { Container } from "@/components/ui/Container";
 import { Section } from "@/components/ui/Section";
-import { getGalleryImages } from "@/lib/data/gallery";
 import { mediaUrl } from "@/lib/api";
+import { getGalleryImages, type GalleryImage } from "@/lib/data/gallery";
+import { isLocale, type Locale } from "@/lib/i18n/config";
+import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { shouldUnoptimizeImage } from "@/lib/media";
-
-export const metadata: Metadata = {
-  title: "Gallery",
-  description: "Photos from Indo Legal Services' office, team, and events.",
-};
+import { buildPageMetadata } from "@/lib/seo/metadata";
 
 export const revalidate = 60;
 
-export default async function GalleryPage({ params }: { params: Promise<{ lang: string }> }) {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}): Promise<Metadata> {
+  const { lang: raw } = await params;
+  if (!isLocale(raw)) return {};
+  const dict = await getDictionary(raw);
+  return buildPageMetadata({
+    lang: raw,
+    path: "/gallery",
+    title: dict.gallery.title,
+    description: dict.gallery.metaDescription,
+  });
+}
+
+/**
+ * Macrostructure: 08 · Photographic (visual family).
+ *
+ * Images run at varying sizes in a mosaic rather than as a uniform four-up grid
+ * of identical thumbnails — the size variation is the rhythm, and it stops the
+ * page reading as a contact sheet. Captions sit under the image as plate lines,
+ * not as card footers, and there are no frames.
+ *
+ * With no uploads the page renders labelled aspect-ratio slots at the same
+ * rhythm, so the layout is legible before any photograph exists and it is
+ * obvious to whoever manages the CMS what shape of file each slot wants.
+ */
+export default async function GalleryPage({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}) {
   const { lang: raw } = await params;
   if (!isLocale(raw)) notFound();
   const lang = raw as Locale;
-  const galleryImages = await getGalleryImages();
+  const [images, dict] = await Promise.all([getGalleryImages(), getDictionary(lang)]);
+
+  // The mosaic. Every third plate runs wide, every fifth runs tall, so a long
+  // gallery keeps varying instead of settling into a grid.
+  const spanFor = (index: number) => {
+    if (index % 7 === 0) return "sm:col-span-2 aspect-[16/9]";
+    if (index % 5 === 2) return "aspect-[3/4]";
+    return "aspect-[4/3]";
+  };
 
   return (
     <>
-      <section className="bg-navy-950 text-white">
-        <Container className="py-20 md:py-28">
-          <p className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.2em] text-brass-300">
-            <span className="h-px w-8 bg-brass-300" aria-hidden="true" />
-            Gallery
-          </p>
-          <h1 className="mt-6 max-w-2xl text-balance font-serif text-4xl leading-tight md:text-5xl">
-            Life at the firm
-          </h1>
-          <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/70">
-            A look at our office, our team, and the moments in between.
-          </p>
-        </Container>
-      </section>
+      <PageHeader
+        eyebrow={dict.gallery.eyebrow}
+        title={dict.gallery.headline}
+        lede={dict.gallery.lead}
+      />
 
       <Section>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {galleryImages.map((image, index) => {
-            const src = mediaUrl(image.imageUrl);
-            return (
-              <figure
-                key={`${image.caption}-${index}`}
-                className="overflow-hidden rounded-sm border border-line bg-white"
-              >
-                <div className="relative aspect-[4/3] bg-navy-950/5">
-                  {src ? (
-                    <Image
-                      src={src}
-                      alt={image.caption ?? image.category ?? "Gallery image"}
-                      fill
-                      className="object-cover"
-                      unoptimized={shouldUnoptimizeImage(src)}
-                      sizes="(max-width: 768px) 50vw, 25vw"
-                      loading="lazy"
+        <Container>
+          {images.length === 0 ? (
+            <>
+              <p className="mb-xl max-w-[52ch] text-md text-ink-3">{dict.gallery.empty}</p>
+              <div className="grid grid-cols-1 gap-lg sm:grid-cols-2 lg:grid-cols-3">
+                {Array.from({ length: 6 }, (_, index) => (
+                  <div key={index} className={index % 7 === 0 ? "sm:col-span-2" : ""}>
+                    <ImageSlot
+                      label={dict.gallery.slotLabel}
+                      ratio={index % 7 === 0 ? "16 / 9" : index % 5 === 2 ? "3 / 4" : "4 / 3"}
                     />
-                  ) : null}
-                </div>
-                {(image.caption || image.category) && (
-                  <figcaption className="px-3 py-2 text-xs text-ink/55">
-                    {image.category ? (
-                      <span className="font-semibold uppercase tracking-[0.12em] text-brass-500">
-                        {image.category}
-                      </span>
-                    ) : null}
-                    {image.caption ? (
-                      <span className={image.category ? " ml-2" : ""}>
-                        {image.caption}
-                      </span>
-                    ) : null}
-                  </figcaption>
-                )}
-              </figure>
-            );
-          })}
-        </div>
-        {galleryImages.length === 0 ? (
-          <p className="mt-8 text-sm text-ink/50">
-            Gallery images will appear here once uploaded from the admin panel.
-          </p>
-        ) : null}
+                  </div>
+                ))}
+              </div>
+            </>
+          ) : (
+            <div className="grid grid-cols-1 gap-lg sm:grid-cols-2 lg:grid-cols-3">
+              {images.map((image, index) => (
+                <Plate
+                  key={`${image.imageUrl}-${index}`}
+                  image={image}
+                  index={index}
+                  spanClass={spanFor(index)}
+                  fallbackLabel={dict.gallery.slotLabel}
+                />
+              ))}
+            </div>
+          )}
+        </Container>
       </Section>
     </>
+  );
+}
+
+function Plate({
+  image,
+  index,
+  spanClass,
+  fallbackLabel,
+}: {
+  image: GalleryImage;
+  index: number;
+  spanClass: string;
+  fallbackLabel: string;
+}) {
+  const src = mediaUrl(image.imageUrl);
+  const wide = spanClass.includes("col-span-2");
+
+  return (
+    <figure
+      data-reveal
+      style={{ "--i": index % 4 } as React.CSSProperties}
+      className={wide ? "sm:col-span-2" : ""}
+    >
+      <div className={`relative w-full overflow-hidden bg-paper-2 ${spanClass}`}>
+        {src ? (
+          <Image
+            src={src}
+            alt={image.caption ?? image.category ?? ""}
+            fill
+            className="object-cover"
+            unoptimized={shouldUnoptimizeImage(src)}
+            sizes={wide ? "(min-width: 640px) 66vw, 100vw" : "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"}
+            // Never lazy-load what is likely to be the LCP element.
+            loading={index < 2 ? "eager" : "lazy"}
+            priority={index === 0}
+          />
+        ) : (
+          <ImageSlot label={fallbackLabel} className="absolute inset-0 h-full" />
+        )}
+      </div>
+
+      {image.caption || image.category ? (
+        <figcaption className="mt-sm flex flex-wrap items-baseline gap-x-sm gap-y-2xs text-xs">
+          {image.category ? (
+            <span className="font-outlier uppercase tracking-[0.14em] text-accent-deep">
+              {image.category}
+            </span>
+          ) : null}
+          {image.caption ? <span className="text-ink-3">{image.caption}</span> : null}
+        </figcaption>
+      ) : null}
+    </figure>
   );
 }

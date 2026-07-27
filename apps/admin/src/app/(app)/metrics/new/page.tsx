@@ -1,10 +1,16 @@
+import { PageHeader } from "@/components/admin/PageHeader";
 import { MetricForm } from "@/components/admin/MetricForm";
 
 export default function NewMetricPage() {
   return (
-    <div>
-      <h1 className="font-serif text-2xl text-navy-950">Add metric</h1>
+    <>
+      <PageHeader
+        title="Add metric"
+        description="Add a figure to the homepage stat strip. Publish only numbers the firm can substantiate."
+        backHref="/metrics"
+        backLabel="Back to Metrics"
+      />
       <MetricForm submitLabel="Create metric" />
-    </div>
+    </>
   );
 }

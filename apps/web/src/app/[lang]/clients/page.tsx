@@ -1,120 +1,170 @@
-import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { isLocale, type Locale } from "@/lib/i18n/config";
 import Image from "next/image";
+import { notFound } from "next/navigation";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { WordmarkPlaceholder } from "@/components/media/Placeholders";
 import { Container } from "@/components/ui/Container";
-import { Section, SectionHeading } from "@/components/ui/Section";
-import { getClients, getSectorsServed } from "@/lib/data/clients";
+import { Icon } from "@/components/ui/Icon";
+import { Rule } from "@/components/ui/Rule";
+import { Section } from "@/components/ui/Section";
 import { mediaUrl } from "@/lib/api";
+import { getClients, getSectorsServed, type Client } from "@/lib/data/clients";
+import { isLocale, type Locale } from "@/lib/i18n/config";
+import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { shouldUnoptimizeImage } from "@/lib/media";
-
-export const metadata: Metadata = {
-  title: "Clients",
-  description:
-    "Sectors and clients Indo Legal Services advises, across corporate, transactional, and dispute matters.",
-};
+import { buildPageMetadata } from "@/lib/seo/metadata";
 
 export const revalidate = 60;
 
-export default async function ClientsPage({ params }: { params: Promise<{ lang: string }> }) {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}): Promise<Metadata> {
+  const { lang: raw } = await params;
+  if (!isLocale(raw)) return {};
+  const dict = await getDictionary(raw);
+  return buildPageMetadata({
+    lang: raw,
+    path: "/clients",
+    title: dict.clients.title,
+    description: dict.clients.metaDescription,
+  });
+}
+
+/**
+ * Macrostructure: 10 · Specimen (marketing family), with a T2 hairline logo wall.
+ *
+ * Logos sit in hairline-ruled cells with no card boxes and no shadows. Where a
+ * client has no uploaded logo the name is set in the display face instead — a
+ * real wordmark or nothing, never a placeholder rectangle pretending to be a
+ * brand.
+ */
+export default async function ClientsPage({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}) {
   const { lang: raw } = await params;
   if (!isLocale(raw)) notFound();
   const lang = raw as Locale;
-  const [clients, sectorsServed] = await Promise.all([
+
+  const [clients, sectors, dict] = await Promise.all([
     getClients(),
     getSectorsServed(),
+    getDictionary(lang),
   ]);
 
   return (
     <>
-      <section className="bg-navy-950 text-white">
-        <Container className="py-20 md:py-28">
-          <p className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.2em] text-brass-300">
-            <span className="h-px w-8 bg-brass-300" aria-hidden="true" />
-            Clients
-          </p>
-          <h1 className="mt-6 max-w-2xl text-balance font-serif text-4xl leading-tight md:text-5xl">
-            Trusted across sectors
-          </h1>
-          <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/70">
-            We advise Indian and international businesses across a range of
-            industries, subject to the confidentiality every engagement
-            requires.
-          </p>
-        </Container>
-      </section>
+      <PageHeader
+        eyebrow={dict.clients.eyebrow}
+        title={dict.clients.headline}
+        lede={dict.clients.lead}
+      />
 
       <Section>
-        <SectionHeading eyebrow="Sectors Served" title="Industries we regularly advise" />
-        <div className="mt-10 flex flex-wrap gap-3">
-          {sectorsServed.map((sector) => (
-            <span
-              key={sector}
-              className="rounded-full border border-line bg-white px-4 py-2 text-sm text-ink/75"
-            >
-              {sector}
-            </span>
-          ))}
-        </div>
+        <Container>
+          {clients.length === 0 ? (
+            <p className="max-w-[52ch] text-md text-ink-3">{dict.clients.empty}</p>
+          ) : (
+            <div className="grid grid-cols-2 border-l border-t border-rule sm:grid-cols-3 lg:grid-cols-4">
+              {clients.map((client, position) => (
+                <ClientCell key={`${client.name}-${position}`} client={client} index={position} />
+              ))}
+            </div>
+          )}
+        </Container>
       </Section>
 
-      <Section className="bg-white">
-        <SectionHeading
-          eyebrow="Client Roster"
-          title="Clients we're able to name"
-          description="Shown with permission. Many engagements remain confidential and are not listed here."
-        />
-        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {clients.map((client, index) => {
-            const logo = mediaUrl(client.logoUrl);
-            const inner = (
-              <>
-                {logo ? (
-                  <Image
-                    src={logo}
-                    alt=""
-                    width={120}
-                    height={60}
-                    className="h-12 w-auto object-contain"
-                    unoptimized={shouldUnoptimizeImage(logo)}
-                  />
-                ) : (
-                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-navy-950/5 text-xs font-semibold uppercase tracking-wide text-navy-950/40">
-                    Logo
-                  </div>
-                )}
-                <p className="text-sm font-medium text-ink/70">{client.name}</p>
-                {client.sector ? (
-                  <p className="text-xs text-ink/45">{client.sector}</p>
-                ) : null}
-              </>
-            );
-            return client.websiteUrl ? (
-              <a
-                key={`${client.name}-${index}`}
-                href={client.websiteUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex flex-col items-center justify-center gap-2 rounded-sm border border-line bg-paper p-8 text-center transition-colors hover:border-navy-950"
-              >
-                {inner}
-              </a>
-            ) : (
-              <div
-                key={`${client.name}-${index}`}
-                className="flex flex-col items-center justify-center gap-2 rounded-sm border border-line bg-paper p-8 text-center"
-              >
-                {inner}
-              </div>
-            );
-          })}
-        </div>
-        {clients.length === 0 ? (
-          <p className="mt-8 text-sm text-ink/50">
-            Client names will appear here once published from the admin panel.
-          </p>
-        ) : null}
-      </Section>
+      {sectors.length > 0 ? (
+        <Section tone="paper-2" pad="tight">
+          <Container>
+            <h2 className="text-xl leading-tight opsz-display-s md:text-2xl">
+              {dict.clients.sectorsTitle}
+            </h2>
+            <ul className="mt-xl grid gap-x-4xl md:grid-cols-2">
+              {sectors.map((sector, position) => (
+                <li
+                  key={sector}
+                  data-reveal
+                  style={{ "--i": position % 2 } as React.CSSProperties}
+                  className="grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-md border-t border-rule py-md"
+                >
+                  <span className="tnum font-outlier text-xs text-ink-3">
+                    {String(position + 1).padStart(2, "0")}
+                  </span>
+                  <span className="text-pretty">{sector}</span>
+                </li>
+              ))}
+            </ul>
+            <Rule />
+          </Container>
+        </Section>
+      ) : null}
     </>
+  );
+}
+
+function ClientCell({ client, index }: { client: Client; index: number }) {
+  const src = mediaUrl(client.logoUrl);
+
+  const body = (
+    <>
+      <div className="flex h-24 w-full items-center justify-center">
+        {src ? (
+          <Image
+            src={src}
+            alt={client.name}
+            width={160}
+            height={64}
+            unoptimized={shouldUnoptimizeImage(src)}
+            // Monochrome until hover: a wall of full-colour logos fights the
+            // page's single-accent discipline.
+            className="max-h-16 w-auto object-contain opacity-70 grayscale transition-[filter,opacity] duration-[220ms] ease-out group-hover:opacity-100 group-hover:grayscale-0 motion-reduce:transition-none"
+          />
+        ) : (
+          <WordmarkPlaceholder name={client.name} />
+        )}
+      </div>
+
+      {client.sector ? (
+        <p className="mt-xs text-center font-outlier text-xs uppercase tracking-[0.14em] text-ink-3">
+          {client.sector}
+        </p>
+      ) : null}
+    </>
+  );
+
+  const cell =
+    "group flex flex-col items-center justify-center border-b border-r border-rule p-lg transition-colors duration-[220ms] ease-out";
+
+  if (client.websiteUrl) {
+    return (
+      <a
+        href={client.websiteUrl}
+        target="_blank"
+        rel="noreferrer noopener"
+        data-reveal
+        style={{ "--i": index % 4 } as React.CSSProperties}
+        className={`${cell} hover:bg-paper-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus`}
+      >
+        {body}
+        <span className="mt-2xs inline-flex items-center gap-2xs text-xs text-accent-deep opacity-0 transition-opacity duration-[220ms] group-hover:opacity-100 group-focus-visible:opacity-100">
+          {new URL(client.websiteUrl).hostname.replace(/^www\./, "")}
+          <Icon name="arrow-up-right" size={12} />
+        </span>
+      </a>
+    );
+  }
+
+  return (
+    <div
+      data-reveal
+      style={{ "--i": index % 4 } as React.CSSProperties}
+      className={cell}
+    >
+      {body}
+    </div>
   );
 }

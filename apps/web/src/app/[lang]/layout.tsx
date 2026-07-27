@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { RevealRoot } from "@/components/motion/RevealRoot";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { practiceAreas } from "@/lib/data/practice-areas";
 import { getSite } from "@/lib/data/site";
@@ -53,7 +54,9 @@ export default async function LangLayout({
   const lang = raw as Locale;
 
   const [dict, site] = await Promise.all([getDictionary(lang), getSite()]);
-  const areas = localizePracticeAreas(practiceAreas, lang, dict).slice(0, 6);
+  // The masthead disclosure and the footer colophon both index the full set —
+  // a firm's practice list is its primary navigation, not a teaser.
+  const areas = localizePracticeAreas(practiceAreas, lang, dict);
 
   return (
     <div lang={lang} className="flex min-h-full flex-col">
@@ -62,12 +65,25 @@ export default async function LangLayout({
         lang={lang}
         phone={site.phone}
         phoneHref={site.phoneHref}
+        city={site.address.city}
         nav={getPrimaryNav(lang, dict)}
         wordmark={dict.meta.siteName}
+        practiceAreas={areas.map((area) => ({
+          slug: area.slug,
+          name: area.name,
+          category: area.category,
+        }))}
         labels={{
           getInTouch: dict.common.getInTouch,
           english: dict.common.english,
           hindi: dict.common.hindi,
+          menu: dict.common.menu,
+          close: dict.common.close,
+          practiceAreas: dict.nav.practiceAreas,
+          viewAllPracticeAreas: dict.common.browsePracticeAreas,
+          corporate: dict.practiceAreas.corporate,
+          disputes: dict.practiceAreas.disputes,
+          established: dict.common.established.replace("{founded}", String(site.founded)),
         }}
       />
       <main className="flex-1">{children}</main>
@@ -78,19 +94,22 @@ export default async function LangLayout({
           positioning: lang === "hi" ? dict.meta.defaultDescription : site.positioning,
         }}
         wordmark={dict.meta.siteName}
-        featuredAreas={areas}
+        areas={areas}
         footerNav={getFooterNav(lang, dict)}
         legalNav={getLegalNav(lang, dict)}
         labels={{
           practiceAreas: dict.nav.practiceAreas,
-          firm: lang === "hi" ? "फर्म" : "Firm",
+          firm: dict.common.firm,
           office: dict.common.office,
-          viewAllPracticeAreas: dict.common.viewAllPracticeAreas,
+          officeHours: dict.common.officeHours,
+          viewAllPracticeAreas: dict.common.browsePracticeAreas,
           copyright: dict.common.copyright,
           disclaimerBlurb: dict.common.disclaimerBlurb,
           readDisclaimer: dict.common.readDisclaimer,
+          colophonLead: dict.common.colophonLead,
         }}
       />
+      <RevealRoot />
       <script
         dangerouslySetInnerHTML={{
           __html: `document.documentElement.lang=${JSON.stringify(lang)};`,

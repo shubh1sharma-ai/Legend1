@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Container } from "@/components/ui/Container";
-import { Section } from "@/components/ui/Section";
+import { PageHeader } from "@/components/layout/PageHeader";
 import { PracticeAreaCard } from "@/components/PracticeAreaCard";
+import { Action, TextAction } from "@/components/ui/Action";
+import { Container } from "@/components/ui/Container";
+import { Rule } from "@/components/ui/Rule";
+import { Section } from "@/components/ui/Section";
+import { SideNote, SideNoteList } from "@/components/ui/SideNote";
 import { getPracticeArea, practiceAreas } from "@/lib/data/practice-areas";
 import { isLocale, locales, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
@@ -40,6 +43,14 @@ export async function generateMetadata({
   });
 }
 
+/**
+ * Macrostructure: 02 · Long Document (content family).
+ *
+ * Prose at `--measure` in the wide column, marginalia in the narrow one. No
+ * reveals — the page is just there. The capability and forum lists moved out of
+ * bordered boxes into ruled side notes so they read as annotation rather than
+ * competing with the overview for attention.
+ */
 export default async function PracticeAreaPage({
   params,
 }: {
@@ -61,83 +72,66 @@ export default async function PracticeAreaPage({
 
   return (
     <>
-      <section className="bg-navy-950 text-white">
-        <Container className="py-20 md:py-28">
-          <p className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.2em] text-brass-300">
-            <span className="h-px w-8 bg-brass-300" aria-hidden="true" />
-            {categoryLabel(base.category, dict)}
-          </p>
-          <h1 className="mt-6 max-w-2xl text-balance font-serif text-4xl leading-tight md:text-5xl">
-            {area.name}
-          </h1>
-          <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/70">
-            {area.summary}
-          </p>
-        </Container>
-      </section>
+      <PageHeader
+        eyebrow={categoryLabel(base.category, dict)}
+        title={area.name}
+        lede={area.summary}
+        aside={
+          <TextAction href={localePath(lang, "/practice-areas")}>
+            {dict.common.backTo.replace("{section}", dict.nav.practiceAreas)}
+          </TextAction>
+        }
+      />
 
       <Section>
-        <div className="grid gap-16 lg:grid-cols-[1.1fr_0.9fr] lg:gap-24">
-          <div className="space-y-5 text-base leading-relaxed text-ink/70">
-            {area.overview.map((paragraph, index) => (
-              <p key={index}>{paragraph}</p>
-            ))}
-          </div>
-
-          <div className="space-y-8">
-            <div className="rounded-sm border border-line bg-white p-7">
-              <h2 className="font-serif text-lg text-navy-950">
-                {dict.practiceAreas.capabilities}
-              </h2>
-              <ul className="mt-4 space-y-3 text-sm leading-relaxed text-ink/70">
-                {area.capabilities.map((item) => (
-                  <li key={item} className="flex gap-3">
-                    <span className="mt-2 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-brass-500" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
+        <Container>
+          <div className="grid gap-2xl lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] lg:gap-4xl">
+            <div className="prose-doc">
+              {area.overview.map((paragraph, index) => (
+                <p key={index}>{paragraph}</p>
+              ))}
             </div>
 
-            {area.forums?.length ? (
-              <div className="rounded-sm border border-line bg-white p-7">
-                <h2 className="font-serif text-lg text-navy-950">
-                  {dict.practiceAreas.forums}
-                </h2>
-                <ul className="mt-4 space-y-2 text-sm text-ink/70">
-                  {area.forums.map((forum) => (
-                    <li key={forum}>{forum}</li>
-                  ))}
-                </ul>
-              </div>
-            ) : null}
+            <aside className="grid gap-xl self-start lg:sticky lg:top-[6rem]">
+              <SideNote title={dict.practiceAreas.capabilities}>
+                <SideNoteList items={area.capabilities} />
+              </SideNote>
 
-            <Link
-              href={localePath(lang, "/contact")}
-              className="inline-flex items-center gap-2 text-sm font-semibold text-navy-950 hover:text-brass-500"
-            >
-              {dict.practiceAreas.discussMatter} →
-            </Link>
+              {area.forums?.length ? (
+                <SideNote title={dict.practiceAreas.forums}>
+                  <SideNoteList items={area.forums} />
+                </SideNote>
+              ) : null}
+
+              <div>
+                <Action href={localePath(lang, "/contact")}>
+                  {dict.practiceAreas.discussMatter}
+                </Action>
+              </div>
+            </aside>
           </div>
-        </div>
+        </Container>
       </Section>
 
-      {related.length ? (
-        <Section className="bg-white">
-          <h2 className="font-serif text-2xl text-navy-950">
-            {lang === "hi" ? "संबंधित प्रैक्टिस क्षेत्र" : "Related Practice Areas"}
-          </h2>
-          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {related.map((a) => (
-              <PracticeAreaCard
-                key={a.slug}
-                area={a}
-                lang={lang}
-                categoryLabel={categoryLabel(a.category, dict)}
-                learnMore={lang === "hi" ? "और जानें" : "Learn more"}
-              />
-            ))}
-          </div>
+      {related.length > 0 ? (
+        <Section tone="paper-2" pad="tight">
+          <Container>
+            <h2 className="text-xl leading-tight opsz-display-s">
+              {categoryLabel(base.category, dict)}
+            </h2>
+            <div className="mt-lg">
+              {related.map((item, position) => (
+                <PracticeAreaCard
+                  key={item.slug}
+                  area={item}
+                  lang={lang}
+                  index={position}
+                  learnMore={dict.common.learnMore}
+                />
+              ))}
+              <Rule />
+            </div>
+          </Container>
         </Section>
       ) : null}
     </>

@@ -1,24 +1,13 @@
-export const INPUT_CLASS =
-  "w-full rounded-sm border border-line px-3 py-2 text-sm text-ink focus:border-brass-500 focus:outline-none";
-
-export function Field({
-  label,
-  htmlFor,
-  children,
-  hint,
-}: {
-  label: string;
-  htmlFor?: string;
-  children: React.ReactNode;
-  hint?: string;
-}) {
-  return (
-    <div>
-      <label htmlFor={htmlFor} className="mb-1.5 block text-sm font-medium text-navy-950">
-        {label}
-      </label>
-      {children}
-      {hint ? <p className="mt-1 text-xs text-ink/50">{hint}</p> : null}
-    </div>
-  );
-}
+/**
+ * Compatibility shim.
+ *
+ * The form styles now live in `@/components/ui/Field` alongside the rest of the
+ * admin UI kit. This module is kept so any import path that still points here
+ * resolves to the same components rather than breaking — but new code should
+ * import from `@/components/ui/Field` directly.
+ *
+ * `INPUT_CLASS` here maps to the sized variant, because every existing caller
+ * used it on a real input where the 36px min-height is wanted.
+ */
+export { Field, Select, FieldSet, FormActions } from "@/components/ui/Field";
+export { INPUT_SIZED as INPUT_CLASS } from "@/components/ui/Field";

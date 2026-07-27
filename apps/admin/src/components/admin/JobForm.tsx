@@ -1,9 +1,9 @@
 "use client";
 
-import { useActionState } from "react";
-import { useRouter } from "next/navigation";
-import { apiFetch } from "@/lib/api";
-import { Field, INPUT_CLASS } from "./formStyles";
+import { Button, ButtonLink } from "@/components/ui/Button";
+import { Field, FieldSet, FormActions, INPUT_SIZED } from "@/components/ui/Field";
+import { Switch } from "@/components/ui/Switch";
+import { useAdminForm } from "@/lib/useAdminForm";
 
 export type JobValues = {
   id?: string;
@@ -16,8 +16,6 @@ export type JobValues = {
   active: boolean;
 };
 
-type FormState = { error?: string } | undefined;
-
 export function JobForm({
   initialValues,
   submitLabel,
@@ -25,103 +23,123 @@ export function JobForm({
   initialValues?: JobValues;
   submitLabel: string;
 }) {
-  const router = useRouter();
-  const [state, formAction, pending] = useActionState(
-    async (_prev: FormState, formData: FormData): Promise<FormState> => {
-      try {
-        const payload = {
-          slug: formData.get("slug"),
-          title: formData.get("title"),
-          type: formData.get("type"),
-          location: formData.get("location"),
-          summary: formData.get("summary"),
-          description: formData.get("description"),
-          active: formData.get("active") === "on",
-        };
-        const path = initialValues?.id
-          ? `/api/admin/jobs/${initialValues.id}`
-          : "/api/admin/jobs";
-        await apiFetch(path, {
-          method: initialValues?.id ? "PUT" : "POST",
-          body: JSON.stringify(payload),
-        });
-        router.push("/careers");
-        router.refresh();
-        return undefined;
-      } catch (err) {
-        return { error: err instanceof Error ? err.message : "Save failed" };
-      }
-    },
-    undefined
-  );
+  const { action, error, buttonState, pending, cancelHref } = useAdminForm({
+    resource: "jobs",
+    id: initialValues?.id,
+    redirectTo: "/careers",
+    transform: (formData) => ({
+      slug: formData.get("slug"),
+      title: formData.get("title"),
+      type: formData.get("type"),
+      location: formData.get("location"),
+      summary: formData.get("summary"),
+      description: formData.get("description") || null,
+      // An unchecked checkbox submits nothing at all, so absence means false.
+      active: formData.get("active") === "on",
+    }),
+  });
 
   return (
-    <form action={formAction} className="mt-8 max-w-2xl space-y-6">
-      <div className="grid gap-6 sm:grid-cols-2">
-        <Field label="Title" htmlFor="title">
-          <input id="title" name="title" required defaultValue={initialValues?.title} className={INPUT_CLASS} />
-        </Field>
-        <Field label="Slug" htmlFor="slug">
+    <form action={action} className="grid gap-xl rounded-card border border-rule bg-paper-3 p-lg">
+      <FieldSet legend="Role" className="border-t-0 pt-0">
+        <Field label="Job title" htmlFor="title" required>
           <input
-            id="slug"
-            name="slug"
+            id="title"
+            name="title"
             required
-            pattern="[a-z0-9-]+"
-            defaultValue={initialValues?.slug}
-            className={INPUT_CLASS}
+            defaultValue={initialValues?.title}
+            className={INPUT_SIZED}
           />
         </Field>
-      </div>
-      <div className="grid gap-6 sm:grid-cols-2">
-        <Field label="Type" htmlFor="type">
-          <input id="type" name="type" required defaultValue={initialValues?.type ?? "Full-time"} className={INPUT_CLASS} />
-        </Field>
-        <Field label="Location" htmlFor="location">
+
+        <div className="grid gap-lg sm:grid-cols-2">
+          <Field
+            label="Slug"
+            htmlFor="slug"
+            required
+            hint="Lowercase letters, numbers, and hyphens."
+          >
+            <input
+              id="slug"
+              name="slug"
+              required
+              pattern="[a-z0-9-]+"
+              title="Lowercase letters, numbers, and hyphens only"
+              defaultValue={initialValues?.slug}
+              className={INPUT_SIZED}
+            />
+          </Field>
+
+          <Field label="Employment type" htmlFor="type" required hint="e.g. Full-time.">
+            <input
+              id="type"
+              name="type"
+              required
+              defaultValue={initialValues?.type ?? "Full-time"}
+              className={INPUT_SIZED}
+            />
+          </Field>
+        </div>
+
+        <Field label="Location" htmlFor="location" required>
           <input
             id="location"
             name="location"
             required
-            defaultValue={initialValues?.location ?? "Delhi"}
-            className={INPUT_CLASS}
+            defaultValue={initialValues?.location}
+            className={INPUT_SIZED}
           />
         </Field>
-      </div>
-      <Field label="Summary" htmlFor="summary">
-        <textarea
-          id="summary"
-          name="summary"
-          required
-          rows={3}
-          defaultValue={initialValues?.summary}
-          className={INPUT_CLASS}
-        />
-      </Field>
-      <Field label="Full description (optional)" htmlFor="description">
-        <textarea
-          id="description"
-          name="description"
-          rows={6}
-          defaultValue={initialValues?.description ?? ""}
-          className={INPUT_CLASS}
-        />
-      </Field>
-      <label className="flex items-center gap-2 text-sm text-ink">
-        <input
-          type="checkbox"
+      </FieldSet>
+
+      <FieldSet
+        legend="Description"
+        description="The summary shows on the Careers list. The full description feeds the structured job posting that search engines read."
+      >
+        <Field label="Summary" htmlFor="summary" required>
+          <textarea
+            id="summary"
+            name="summary"
+            rows={3}
+            required
+            defaultValue={initialValues?.summary}
+            className={`${INPUT_SIZED} resize-y`}
+          />
+        </Field>
+
+        <Field label="Full description" htmlFor="description">
+          <textarea
+            id="description"
+            name="description"
+            rows={10}
+            defaultValue={initialValues?.description ?? ""}
+            className={`${INPUT_SIZED} resize-y`}
+          />
+        </Field>
+      </FieldSet>
+
+      <FieldSet legend="Visibility">
+        <Switch
           name="active"
           defaultChecked={initialValues?.active ?? true}
-          className="rounded-sm"
+          label="Open"
+          description="Closed roles are hidden from the public Careers page."
         />
-        Active (shown on public Careers page)
-      </label>
-      {state?.error ? <p className="text-sm text-red-600">{state.error}</p> : null}
-      <button
-        type="submit"
-        disabled={pending}
-        className="rounded-sm bg-brass-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brass-400 disabled:opacity-60"
-      >
-        {pending ? "Saving…" : submitLabel}
-      </button>
+      </FieldSet>
+
+      <FormActions error={error}>
+        <Button type="submit" state={buttonState}>
+          {submitLabel}
+        </Button>
+        <ButtonLink href={cancelHref} variant="secondary">
+          Cancel
+        </ButtonLink>
+        {pending ? (
+          <span className="text-xs text-ink-3" aria-live="polite">
+            Saving…
+          </span>
+        ) : null}
+      </FormActions>
     </form>
   );
 }

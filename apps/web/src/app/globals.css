@@ -1,62 +1,417 @@
+/* Hallmark · genre: editorial · macrostructure: Specimen (marketing) / Index-First
+ * (browse) / Long Document (content) / Photographic (gallery)
+ * theme: custom · vibe: "editorial authority, printed by the firm"
+ * paper: oklch(97.4% .006 160) · accent: oklch(52% .1 189) chromatic-teal
+ * display: Fraunces (roman) · body: IBM Plex Sans · outlier: IBM Plex Mono
+ * axes: light / high-contrast-serif / chromatic-teal
+ * nav: N6 masthead · footer: Ft4 dense colophon (serif)
+ * enrichment: Tier-A CSS 3D mark + Tier-B hand-built SVG fallbacks
+ * design-system: design.md · designed-as-app
+ */
+
 @import "tailwindcss";
 
-/*
-  Brand palette from ILS logo:
-  - Teal     #009890  (accent / CTAs)
-  - Slate    #789088  (secondary)
-  - Charcoal #303838  (ink / dark surfaces)
-*/
+/* ══════════════════════════════════════════════════════════════════════════
+   TOKENS — mirrored verbatim from /tokens.css at the repo root.
+   apps/web and apps/admin are separate builds with no shared package, so this
+   block is duplicated on purpose. Change one, change all three.
+   ══════════════════════════════════════════════════════════════════════════ */
 
 :root {
-  --color-paper: #f7faf9;
-  --color-ink: #303838;
-  --color-navy-950: #1a2222;
-  --color-navy-900: #242c2c;
-  --color-navy-800: #303838;
-  --color-navy-700: #3d4848;
-  --color-navy-600: #4a5757;
-  --color-brass-500: #009890;
-  --color-brass-400: #00a89f;
-  --color-brass-300: #33c4bc;
-  --color-brass-200: #98d8d0;
-  --color-line: #d0d8d6;
-  --color-slate: #789088;
+  --color-paper: oklch(97.4% 0.006 160);
+  --color-paper-2: oklch(94.6% 0.008 168);
+  --color-paper-3: oklch(99.2% 0.003 160);
+
+  --color-ink: oklch(24% 0.014 190);
+  --color-ink-2: oklch(46% 0.016 185);
+  --color-ink-3: oklch(53.5% 0.015 183);
+
+  --color-rule: oklch(88% 0.01 175);
+  --color-rule-strong: oklch(78% 0.012 175);
+
+  --color-accent: oklch(52% 0.1 189);
+  --color-accent-hover: oklch(46% 0.098 190);
+  --color-accent-deep: oklch(45% 0.095 190);
+  --color-accent-lift: oklch(72% 0.115 188);
+  --color-accent-soft: oklch(93.5% 0.028 186);
+  --color-accent-ink: oklch(98.5% 0.004 190);
+
+  --color-ground: oklch(20.5% 0.014 192);
+  --color-ground-2: oklch(26% 0.014 192);
+  --color-on-ground: oklch(95% 0.006 180);
+  --color-on-ground-2: oklch(74% 0.012 182);
+  --color-on-ground-rule: oklch(34% 0.012 190);
+
+  --color-sage: oklch(63.2% 0.03 173);
+  --color-sage-soft: oklch(91% 0.015 170);
+
+  --color-focus: oklch(62% 0.15 225);
+
+  --color-danger: oklch(50% 0.185 26);
+  --color-danger-soft: oklch(94.5% 0.03 26);
+  --color-success: oklch(50% 0.115 155);
+  --color-success-soft: oklch(94.5% 0.035 155);
+
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-body: var(--font-plex-sans), var(--font-plex-deva), ui-sans-serif, system-ui, sans-serif;
+  --font-outlier: var(--font-plex-mono), ui-monospace, "SFMono-Regular", monospace;
+  --font-display-deva: var(--font-plex-deva), ui-sans-serif, system-ui, sans-serif;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-md: 1.125rem;
+  --text-lg: 1.375rem;
+  --text-xl: 1.75rem;
+  --text-2xl: 2.1875rem;
+  --text-3xl: 2.75rem;
+  --text-display-s: clamp(2.25rem, 3.2vw + 1rem, 3.5rem);
+  --text-display: clamp(2.75rem, 5vw + 1rem, 5.25rem);
+
+  --display-opsz: "opsz" 96;
+  --display-opsz-s: "opsz" 40;
+  --display-tracking: -0.022em;
+
+  --space-3xs: 0.125rem;
+  --space-2xs: 0.25rem;
+  --space-xs: 0.5rem;
+  --space-sm: 0.75rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.5rem;
+  --space-2xl: 4rem;
+  --space-3xl: 6rem;
+  --space-4xl: 9rem;
+
+  --page-gutter: clamp(1.25rem, 5vw, 4rem);
+  --measure: 65ch;
+  --measure-tight: 46ch;
+
+  --rule-hair: 1px;
+  --rule-thick: 2px;
+  --radius-card: 2px;
+  --radius-input: 2px;
+  --radius-pill: 999px;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+
+  --shadow-whisper: 0 1px 2px oklch(20% 0.01 190 / 0.05);
+  --shadow-hairline: 0 0 0 1px oklch(30% 0.01 190 / 0.06);
+  --shadow-raised: 0 2px 8px oklch(20% 0.01 190 / 0.07);
+
+  --z-base: 1;
+  --z-raised: 10;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-modal: 400;
+  --z-toast: 500;
+  --z-tooltip: 600;
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   TAILWIND V4 BRIDGE — exposes the tokens as utilities (bg-paper, text-ink-2,
+   font-display, gap-lg, ease-out, …). Nothing in a component should reach past
+   these names to a raw value.
+   ══════════════════════════════════════════════════════════════════════════ */
 
 @theme inline {
   --color-paper: var(--color-paper);
+  --color-paper-2: var(--color-paper-2);
+  --color-paper-3: var(--color-paper-3);
   --color-ink: var(--color-ink);
-  --color-navy-950: var(--color-navy-950);
-  --color-navy-900: var(--color-navy-900);
-  --color-navy-800: var(--color-navy-800);
-  --color-navy-700: var(--color-navy-700);
-  --color-navy-600: var(--color-navy-600);
-  --color-brass-500: var(--color-brass-500);
-  --color-brass-400: var(--color-brass-400);
-  --color-brass-300: var(--color-brass-300);
-  --color-brass-200: var(--color-brass-200);
-  --color-line: var(--color-line);
-  --color-slate: var(--color-slate);
+  --color-ink-2: var(--color-ink-2);
+  --color-ink-3: var(--color-ink-3);
+  --color-rule: var(--color-rule);
+  --color-rule-strong: var(--color-rule-strong);
+  --color-accent: var(--color-accent);
+  --color-accent-hover: var(--color-accent-hover);
+  --color-accent-deep: var(--color-accent-deep);
+  --color-accent-lift: var(--color-accent-lift);
+  --color-accent-soft: var(--color-accent-soft);
+  --color-accent-ink: var(--color-accent-ink);
+  --color-ground: var(--color-ground);
+  --color-ground-2: var(--color-ground-2);
+  --color-on-ground: var(--color-on-ground);
+  --color-on-ground-2: var(--color-on-ground-2);
+  --color-on-ground-rule: var(--color-on-ground-rule);
+  --color-sage: var(--color-sage);
+  --color-sage-soft: var(--color-sage-soft);
+  --color-focus: var(--color-focus);
+  --color-danger: var(--color-danger);
+  --color-danger-soft: var(--color-danger-soft);
+  --color-success: var(--color-success);
+  --color-success-soft: var(--color-success-soft);
 
-  --font-serif: var(--font-source-serif), Georgia, serif;
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display);
+  --font-body: var(--font-body);
+  --font-outlier: var(--font-outlier);
+
+  --text-xs: var(--text-xs);
+  --text-sm: var(--text-sm);
+  --text-base: var(--text-base);
+  --text-md: var(--text-md);
+  --text-lg: var(--text-lg);
+  --text-xl: var(--text-xl);
+  --text-2xl: var(--text-2xl);
+  --text-3xl: var(--text-3xl);
+  --text-display-s: var(--text-display-s);
+  --text-display: var(--text-display);
+
+  --spacing-3xs: var(--space-3xs);
+  --spacing-2xs: var(--space-2xs);
+  --spacing-xs: var(--space-xs);
+  --spacing-sm: var(--space-sm);
+  --spacing-md: var(--space-md);
+  --spacing-lg: var(--space-lg);
+  --spacing-xl: var(--space-xl);
+  --spacing-2xl: var(--space-2xl);
+  --spacing-3xl: var(--space-3xl);
+  --spacing-4xl: var(--space-4xl);
+  --spacing-gutter: var(--page-gutter);
+
+  --radius-card: var(--radius-card);
+  --radius-input: var(--radius-input);
+  --radius-pill: var(--radius-pill);
+
+  --ease-out: var(--ease-out);
+  --ease-in: var(--ease-in);
+  --ease-in-out: var(--ease-in-out);
+
+  --shadow-whisper: var(--shadow-whisper);
+  --shadow-hairline: var(--shadow-hairline);
+  --shadow-raised: var(--shadow-raised);
+
+  /* Tailwind's z namespace is --z-index-*, not --z-*, so the six named levels
+     have to be re-declared here for `z-sticky` / `z-modal` to generate. */
+  --z-index-base: var(--z-base);
+  --z-index-raised: var(--z-raised);
+  --z-index-dropdown: var(--z-dropdown);
+  --z-index-sticky: var(--z-sticky);
+  --z-index-modal: var(--z-modal);
+  --z-index-toast: var(--z-toast);
+  --z-index-tooltip: var(--z-tooltip);
 }
 
+/* ══════════════════════════════════════════════════════════════════════════
+   BASE
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* clip, never hidden — hidden creates a scroll container and kills position:sticky */
 html {
+  overflow-x: clip;
   scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
+  overflow-x: clip;
   background: var(--color-paper);
-  color: var(--color-ink);
-  font-family: var(--font-sans);
+  color: var(--color-ink-2);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: 1.65;
+  text-rendering: optimizeLegibility;
 }
+
+/* Devanagari runs short against Latin at the same nominal size. */
+:lang(hi) {
+  font-size: 1.04em;
+  line-height: 1.75;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  font-variation-settings: var(--display-opsz);
+  font-weight: 500;
+  font-style: normal; /* roman only — italic headers are banned */
+  letter-spacing: var(--display-tracking);
+  line-height: 1.08;
+  color: var(--color-ink);
+  /* long practice-area names must break rather than push the page sideways */
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+/* Fraunces has no Devanagari coverage; without this every Hindi heading
+   silently falls back to an arbitrary system serif. */
+:lang(hi) h1,
+:lang(hi) h2,
+:lang(hi) h3,
+:lang(hi) h4,
+:lang(hi) .font-display {
+  font-family: var(--font-display-deva);
+  font-variation-settings: normal;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+}
+
+::selection {
+  background: var(--color-accent-soft);
+  color: var(--color-ink);
+}
+
+/* One focus treatment for the whole site. Never animated — a ring that fades in
+   is a ring the keyboard user has already moved past. */
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  border-radius: 1px;
+}
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   TYPOGRAPHIC HELPERS
+   ══════════════════════════════════════════════════════════════════════════ */
 
 .text-balance {
   text-wrap: balance;
 }
+.text-pretty {
+  text-wrap: pretty;
+}
 
-::selection {
-  background: var(--color-brass-300);
+.tnum {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+/* Display sizes ask Fraunces for its large-optical drawing; small display sizes
+   ask for the intermediate one. */
+.opsz-display {
+  font-variation-settings: var(--display-opsz);
+}
+.opsz-display-s {
+  font-variation-settings: var(--display-opsz-s);
+}
+
+/* Long-form prose — the Long Document family's only styling surface. */
+.prose-doc {
+  max-width: var(--measure);
+  font-size: var(--text-md);
+  line-height: 1.7;
+  color: var(--color-ink-2);
+}
+.prose-doc > * + * {
+  margin-top: var(--space-lg);
+}
+.prose-doc h2 {
+  font-size: var(--text-xl);
+  margin-top: var(--space-2xl);
+  font-variation-settings: var(--display-opsz-s);
+}
+.prose-doc h3 {
+  font-size: var(--text-lg);
+  margin-top: var(--space-xl);
+  font-variation-settings: var(--display-opsz-s);
+}
+.prose-doc strong {
   color: var(--color-ink);
+  font-weight: 600;
+}
+.prose-doc a {
+  color: var(--color-accent-deep);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+  transition: text-decoration-thickness var(--dur-micro) var(--ease-out);
+}
+.prose-doc a:hover {
+  text-decoration-thickness: 2px;
+}
+.prose-doc blockquote {
+  border-left: var(--rule-thick) solid var(--color-accent);
+  padding-left: var(--space-lg);
+  color: var(--color-ink);
+  font-size: var(--text-lg);
+  line-height: 1.5;
+}
+.prose-doc ol {
+  padding-left: var(--space-lg);
+}
+.prose-doc li + li {
+  margin-top: var(--space-xs);
+}
+.prose-doc ul {
+  list-style: none;
+  padding-left: 0;
+}
+.prose-doc ul > li {
+  position: relative;
+  padding-left: var(--space-lg);
+}
+/* a rule, not a bullet — the divider language holds even inside lists */
+.prose-doc ul > li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.85em;
+  width: var(--space-md);
+  height: var(--rule-hair);
+  background: var(--color-accent);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   MOTION — three primitives. There is no fourth.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* 1 · reveal — fade + 8px rise, once, on IntersectionObserver.
+   Hidden state is gated behind html.js, which the inline boot script in the root
+   layout sets before paint. A no-JS or failed-hydration render therefore shows
+   fully-visible content instead of a blank page. */
+html.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity var(--dur-long) var(--ease-out),
+    transform var(--dur-long) var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 60ms);
+}
+html.js [data-reveal][data-shown="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+/* 2 · rule-draw — hairlines scale in from the left */
+html.js [data-rule-draw] {
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--dur-long) var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 60ms);
+}
+html.js [data-rule-draw][data-shown="true"] {
+  transform: scaleX(1);
+}
+
+/* 3 · mark-drift lives in MarkDrift.tsx — hero only, one instance per site. */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 150ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 150ms !important;
+    transition-delay: 0ms !important;
+  }
+  /* spatial motion collapses to opacity only */
+  html.js [data-reveal] {
+    transform: none;
+  }
+  html.js [data-rule-draw] {
+    transform: scaleX(1);
+  }
 }

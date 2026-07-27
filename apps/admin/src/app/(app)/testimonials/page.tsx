@@ -1,83 +1,115 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
-import { DeleteButton } from "@/components/admin/DeleteButton";
+import { PageHeader } from "@/components/admin/PageHeader";
+import { ButtonLink } from "@/components/ui/Button";
+import { DataTable, type Column } from "@/components/ui/DataTable";
+import { DeleteAction } from "@/components/ui/ConfirmDialog";
+import { Icon } from "@/components/ui/Icon";
+import { useToast } from "@/components/ui/Toast";
 import { apiFetch } from "@/lib/api";
+import { useCollection } from "@/lib/useCollection";
 
-type Row = { id: string; authorName: string; authorTitle: string | null };
+type Row = {
+  id: string;
+  authorName: string;
+  authorTitle: string | null;
+  quote?: string;
+  displayOrder?: number;
+};
 
-export default function TestimonialsAdminPage() {
-  const [rows, setRows] = useState<Row[]>([]);
+export default function AdminTestimonialsPage() {
+  const { data, status, error, reload } = useCollection<Row>("/api/admin/testimonials");
+  const toast = useToast();
 
-  async function load() {
-    setRows(await apiFetch<Row[]>("/api/admin/testimonials"));
-  }
-
-  useEffect(() => {
-    load().catch(console.error);
-  }, []);
-
-  async function onDelete(id: string) {
-    await apiFetch(`/api/admin/testimonials/${id}`, { method: "DELETE" });
-    await load();
-  }
+  const columns: Column<Row>[] = [
+    {
+      key: "author",
+      header: "Author",
+      sortable: true,
+      value: (row) => row.authorName,
+      render: (row) => (
+        <Link
+          href={`/testimonials/${row.id}/edit`}
+          className="font-medium text-ink underline decoration-transparent decoration-1 underline-offset-[0.25em] transition-[text-decoration-color] duration-[120ms] ease-out hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        >
+          {row.authorName}
+        </Link>
+      ),
+    },
+    {
+      key: "title",
+      header: "Role",
+      sortable: true,
+      value: (row) => row.authorTitle ?? "",
+      render: (row) =>
+        row.authorTitle ? (
+          <span className="text-ink-2">{row.authorTitle}</span>
+        ) : (
+          <span className="text-ink-3">—</span>
+        ),
+    },
+    {
+      key: "quote",
+      header: "Quote",
+      secondary: true,
+      value: (row) => row.quote ?? "",
+      render: (row) => (
+        <span className="line-clamp-1 max-w-[32rem] text-ink-3">{row.quote ?? "—"}</span>
+      ),
+    },
+  ];
 
   return (
-    <div>
-      <div className="flex items-center justify-between">
-        <h1 className="font-serif text-2xl text-navy-950">Testimonials</h1>
-        <Link
-          href="/testimonials/new"
-          className="rounded-sm bg-brass-500 px-4 py-2 text-sm font-semibold text-white hover:bg-brass-400"
-        >
-          Add testimonial
-        </Link>
-      </div>
-      <div className="mt-8 overflow-hidden rounded-sm border border-line bg-white">
-        <table className="w-full text-left text-sm">
-          <thead className="bg-navy-950/5 text-xs uppercase tracking-wide text-ink/60">
-            <tr>
-              <th className="px-4 py-3">Author</th>
-              <th className="px-4 py-3">Title</th>
-              <th className="px-4 py-3" />
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-line">
-            {rows.map((row) => (
-              <tr key={row.id}>
-                <td className="px-4 py-3 font-medium text-navy-950">{row.authorName}</td>
-                <td className="px-4 py-3 text-ink/70">{row.authorTitle ?? "—"}</td>
-                <td className="px-4 py-3 text-right">
-                  <div className="flex justify-end gap-3">
-                    <Link
-                      href={`/testimonials/${row.id}/edit`}
-                      className="font-semibold text-navy-950 hover:text-brass-500"
-                    >
-                      Edit
-                    </Link>
-                    <form
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        onDelete(row.id);
-                      }}
-                    >
-                      <DeleteButton confirmText={`Delete testimonial by ${row.authorName}?`} />
-                    </form>
-                  </div>
-                </td>
-              </tr>
-            ))}
-            {rows.length === 0 ? (
-              <tr>
-                <td colSpan={3} className="px-4 py-8 text-center text-ink/50">
-                  No testimonials yet.
-                </td>
-              </tr>
-            ) : null}
-          </tbody>
-        </table>
-      </div>
-    </div>
+    <>
+      <PageHeader
+        title="Testimonials"
+        description="Client quotes for the public Testimonials page. Only publish quotes you have permission to attribute."
+        actions={
+          <ButtonLink href="/testimonials/new" icon="plus">
+            Add testimonial
+          </ButtonLink>
+        }
+      />
+
+      <DataTable
+        rows={data}
+        columns={columns}
+        status={status}
+        errorMessage={error ?? undefined}
+        onRetry={reload}
+        getRowKey={(row) => row.id}
+        searchPlaceholder="Search by author or quote"
+        emptyTitle="No testimonials yet"
+        emptyDescription="The public Testimonials page shows an empty-state message until you add one."
+        emptyAction={
+          <ButtonLink href="/testimonials/new" icon="plus">
+            Add testimonial
+          </ButtonLink>
+        }
+        rowActions={(row) => (
+          <>
+            <Link
+              href={`/testimonials/${row.id}/edit`}
+              aria-label={`Edit testimonial from ${row.authorName}`}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-card text-ink-3 transition-colors duration-[120ms] ease-out hover:bg-paper-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            >
+              <Icon name="pencil" size={16} />
+            </Link>
+            <DeleteAction
+              label={`Delete testimonial from ${row.authorName}`}
+              title={`Delete ${row.authorName}'s testimonial?`}
+              description="This removes the quote from the public site immediately."
+              onError={toast.error}
+              onDelete={async () => {
+                await apiFetch(`/api/admin/testimonials/${row.id}`, { method: "DELETE" });
+                toast.success("Testimonial deleted.");
+                reload();
+              }}
+            />
+          </>
+        )}
+      />
+    </>
   );
 }

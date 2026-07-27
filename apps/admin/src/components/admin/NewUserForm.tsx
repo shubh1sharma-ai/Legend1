@@ -1,68 +1,102 @@
 "use client";
 
-import { useActionState } from "react";
-import { useRouter } from "next/navigation";
-import { apiFetch } from "@/lib/api";
-
-const INPUT_CLASS =
-  "w-full rounded-sm border border-line px-3 py-2 text-sm text-ink focus:border-brass-500 focus:outline-none";
-
-type FormState = { error?: string } | undefined;
+import { useState } from "react";
+import { Button, ButtonLink } from "@/components/ui/Button";
+import { Field, FieldSet, FormActions, INPUT_SIZED, Select } from "@/components/ui/Field";
+import { Icon } from "@/components/ui/Icon";
+import { useAdminForm } from "@/lib/useAdminForm";
 
 export function NewUserForm() {
-  const router = useRouter();
-  const [state, formAction, pending] = useActionState(
-    async (_prev: FormState, formData: FormData): Promise<FormState> => {
-      try {
-        await apiFetch("/api/admin/users", {
-          method: "POST",
-          body: JSON.stringify({
-            name: formData.get("name"),
-            email: formData.get("email"),
-            password: formData.get("password"),
-            role: formData.get("role"),
-          }),
-        });
-        router.push("/users");
-        return undefined;
-      } catch (err) {
-        return { error: err instanceof Error ? err.message : "Create failed" };
-      }
-    },
-    undefined
-  );
+  const { action, error, buttonState, pending, cancelHref } = useAdminForm({
+    resource: "users",
+    transform: (formData) => ({
+      name: formData.get("name"),
+      email: formData.get("email"),
+      password: formData.get("password"),
+      role: formData.get("role"),
+    }),
+  });
+
+  const [revealed, setRevealed] = useState(false);
 
   return (
-    <form action={formAction} className="mt-8 max-w-md space-y-6">
-      <div>
-        <label htmlFor="name" className="block text-sm font-medium text-ink/80">Name</label>
-        <input id="name" name="name" required className={`mt-1 ${INPUT_CLASS}`} />
-      </div>
-      <div>
-        <label htmlFor="email" className="block text-sm font-medium text-ink/80">Email</label>
-        <input id="email" name="email" type="email" required className={`mt-1 ${INPUT_CLASS}`} />
-      </div>
-      <div>
-        <label htmlFor="password" className="block text-sm font-medium text-ink/80">Temporary password</label>
-        <input id="password" name="password" type="password" required minLength={8} className={`mt-1 ${INPUT_CLASS}`} />
-      </div>
-      <div>
-        <label htmlFor="role" className="block text-sm font-medium text-ink/80">Role</label>
-        <select id="role" name="role" defaultValue="EDITOR" className={`mt-1 ${INPUT_CLASS}`}>
-          <option value="EDITOR">Editor — manage people &amp; insights</option>
-          <option value="SUPER_ADMIN">Super Admin — full access</option>
-        </select>
-      </div>
-      {state?.error ? (
-        <p className="rounded-sm bg-red-50 px-3 py-2 text-sm text-red-700">{state.error}</p>
-      ) : null}
-      <button
-        type="submit"
-        disabled={pending}
-        className="rounded-sm bg-brass-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brass-400 disabled:opacity-60"
+    <form action={action} className="grid gap-xl rounded-card border border-rule bg-paper-3 p-lg">
+      <FieldSet
+        legend="Account"
+        description="The new user signs in with this email and password."
+        className="border-t-0 pt-0"
       >
-        {pending ? "Creating…" : "Create user"}
-      </button>
+        <div className="grid gap-lg sm:grid-cols-2">
+          <Field label="Name" htmlFor="name" required>
+            <input id="name" name="name" required autoComplete="off" className={INPUT_SIZED} />
+          </Field>
+
+          <Field label="Email" htmlFor="email" required>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              required
+              autoComplete="off"
+              className={INPUT_SIZED}
+            />
+          </Field>
+        </div>
+
+        <Field
+          label="Temporary password"
+          htmlFor="password"
+          required
+          hint="At least 8 characters. Share it over a channel other than email, and ask them to change it after signing in."
+        >
+          <div className="relative">
+            <input
+              id="password"
+              name="password"
+              type={revealed ? "text" : "password"}
+              required
+              minLength={8}
+              autoComplete="new-password"
+              className={`${INPUT_SIZED} pr-[2.5rem]`}
+            />
+            <button
+              type="button"
+              onClick={() => setRevealed((value) => !value)}
+              aria-label={revealed ? "Hide password" : "Show password"}
+              aria-pressed={revealed}
+              className="absolute right-2xs top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-card text-ink-3 transition-colors duration-[120ms] ease-out hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus"
+            >
+              <Icon name={revealed ? "eye-off" : "eye"} size={15} />
+            </button>
+          </div>
+        </Field>
+      </FieldSet>
+
+      <FieldSet
+        legend="Permissions"
+        description="Editors cannot create, edit, or remove other admin accounts."
+      >
+        <Field label="Role" htmlFor="role">
+          <Select id="role" name="role" defaultValue="EDITOR">
+            <option value="EDITOR">Editor — manage content</option>
+            <option value="SUPER_ADMIN">Super admin — full access, including users</option>
+          </Select>
+        </Field>
+      </FieldSet>
+
+      <FormActions error={error}>
+        <Button type="submit" state={buttonState}>
+          Create user
+        </Button>
+        <ButtonLink href={cancelHref} variant="secondary">
+          Cancel
+        </ButtonLink>
+        {pending ? (
+          <span className="text-xs text-ink-3" aria-live="polite">
+            Creating…
+          </span>
+        ) : null}
+      </FormActions>
     </form>
   );
 }

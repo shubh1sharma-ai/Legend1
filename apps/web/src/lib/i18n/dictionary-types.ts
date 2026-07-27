@@ -36,6 +36,19 @@ export type Dictionary = {
     copyright: string;
     disclaimerBlurb: string;
     readDisclaimer: string;
+    menu: string;
+    close: string;
+    /** Template — `{founded}` is substituted with the year from site settings. */
+    established: string;
+    firm: string;
+    colophonLead: string;
+    browsePracticeAreas: string;
+    readMore: string;
+    viewProfile: string;
+    learnMore: string;
+    /** Template — `{section}` is substituted with the section name. */
+    backTo: string;
+    nothingYet: string;
   };
   home: {
     eyebrow: string;
@@ -109,5 +122,78 @@ export type Dictionary = {
         capabilities?: string[];
       }
     >;
+  };
+  people: {
+    title: string;
+    metaDescription: string;
+    eyebrow: string;
+    headline: string;
+    lead: string;
+    groups: Record<string, string>;
+    credentials: string;
+    contact: string;
+    empty: string;
+  };
+  insights: {
+    title: string;
+    metaDescription: string;
+    eyebrow: string;
+    headline: string;
+    lead: string;
+    more: string;
+    empty: string;
+    /** Template — `{count}`. */
+    articleCount: string;
+  };
+  gallery: {
+    title: string;
+    metaDescription: string;
+    eyebrow: string;
+    headline: string;
+    lead: string;
+    empty: string;
+    slotLabel: string;
+  };
+  clients: {
+    title: string;
+    metaDescription: string;
+    eyebrow: string;
+    headline: string;
+    lead: string;
+    sectorsTitle: string;
+    empty: string;
+  };
+  testimonials: {
+    title: string;
+    metaDescription: string;
+    eyebrow: string;
+    headline: string;
+    lead: string;
+    empty: string;
+  };
+  careers: {
+    title: string;
+    metaDescription: string;
+    eyebrow: string;
+    headline: string;
+    lead: string;
+    openingsTitle: string;
+    empty: string;
+    applyLead: string;
+    type: string;
+    location: string;
+  };
+  notableMatters: {
+    title: string;
+    metaDescription: string;
+    eyebrow: string;
+    headline: string;
+    lead: string;
+    outcome: string;
+    confidential: string;
+    empty: string;
+    practiceArea: string;
+    /** Standing notice while the matter list is still placeholder data. */
+    pendingReview: string;
   };
 };

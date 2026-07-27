@@ -1,26 +1,22 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
+import { RecordEditor } from "@/components/admin/RecordEditor";
 import { TestimonialForm, type TestimonialValues } from "@/components/admin/TestimonialForm";
-import { apiFetch } from "@/lib/api";
 
 export default function EditTestimonialPage() {
   const params = useParams<{ id: string }>();
-  const [row, setRow] = useState<TestimonialValues | null>(null);
-
-  useEffect(() => {
-    apiFetch<TestimonialValues>(`/api/admin/testimonials/${params.id}`)
-      .then(setRow)
-      .catch(console.error);
-  }, [params.id]);
-
-  if (!row) return <p className="text-sm text-ink/50">Loading…</p>;
 
   return (
-    <div>
-      <h1 className="font-serif text-2xl text-navy-950">Edit testimonial</h1>
-      <TestimonialForm initialValues={row} submitLabel="Save changes" />
-    </div>
+    <RecordEditor<TestimonialValues & { id: string }>
+      resource="testimonials"
+      id={params.id}
+      backHref="/testimonials"
+      backLabel="Back to Testimonials"
+      title={(record) => `Edit ${record.authorName}`}
+      description="Changes appear on the public site within a minute."
+    >
+      {(record) => <TestimonialForm initialValues={record} submitLabel="Save changes" />}
+    </RecordEditor>
   );
 }

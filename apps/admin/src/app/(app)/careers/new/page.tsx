@@ -1,10 +1,16 @@
+import { PageHeader } from "@/components/admin/PageHeader";
 import { JobForm } from "@/components/admin/JobForm";
 
 export default function NewJobPage() {
   return (
-    <div>
-      <h1 className="font-serif text-2xl text-navy-950">Add opening</h1>
+    <>
+      <PageHeader
+        title="Add opening"
+        description="Post a role to the public Careers page."
+        backHref="/careers"
+        backLabel="Back to Careers"
+      />
       <JobForm submitLabel="Create opening" />
-    </div>
+    </>
   );
 }

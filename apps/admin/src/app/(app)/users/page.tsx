@@ -1,86 +1,128 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
-import { DeleteButton } from "@/components/admin/DeleteButton";
+import { PageHeader } from "@/components/admin/PageHeader";
+import { ButtonLink } from "@/components/ui/Button";
+import { DataTable, type Column } from "@/components/ui/DataTable";
+import { DeleteAction } from "@/components/ui/ConfirmDialog";
+import { Badge } from "@/components/ui/Panel";
+import { useToast } from "@/components/ui/Toast";
 import { apiFetch } from "@/lib/api";
+import { useCollection } from "@/lib/useCollection";
 
 type User = { id: string; name: string; email: string; role: string };
 
 export default function AdminUsersPage() {
-  const [users, setUsers] = useState<User[]>([]);
+  const { data, status, error, reload } = useCollection<User>("/api/admin/users");
+  const toast = useToast();
   const [meId, setMeId] = useState<string | null>(null);
 
-  async function load() {
-    const [list, me] = await Promise.all([
-      apiFetch<User[]>("/api/admin/users"),
-      apiFetch<{ user: User }>("/api/auth/me"),
-    ]);
-    setUsers(list);
-    setMeId(me.user.id);
-  }
-
+  // Loaded separately from the list so the table still renders if this fails —
+  // it only suppresses the delete control on your own row.
   useEffect(() => {
-    load().catch(console.error);
+    let cancelled = false;
+    apiFetch<{ user: User }>("/api/auth/me")
+      .then((response) => {
+        if (!cancelled) setMeId(response.user.id);
+      })
+      .catch(() => {
+        /* apiFetch already redirects on 401; nothing useful to do here. */
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  async function onDelete(id: string) {
-    await apiFetch(`/api/admin/users/${id}`, { method: "DELETE" });
-    await load();
-  }
+  const columns: Column<User>[] = [
+    {
+      key: "name",
+      header: "Name",
+      sortable: true,
+      value: (row) => row.name,
+      render: (row) => (
+        <span className="flex items-center gap-sm">
+          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-paper-2 font-outlier text-xs text-ink-3">
+            {initials(row.name)}
+          </span>
+          <span className="font-medium text-ink">{row.name}</span>
+          {row.id === meId ? <Badge tone="accent">You</Badge> : null}
+        </span>
+      ),
+    },
+    {
+      key: "email",
+      header: "Email",
+      sortable: true,
+      value: (row) => row.email,
+      render: (row) => <span className="text-ink-2">{row.email}</span>,
+    },
+    {
+      key: "role",
+      header: "Role",
+      sortable: true,
+      value: (row) => row.role,
+      render: (row) => (
+        <Badge tone={row.role === "SUPER_ADMIN" ? "accent" : "neutral"}>
+          {row.role.replace("_", " ")}
+        </Badge>
+      ),
+    },
+  ];
 
   return (
-    <div>
-      <div className="flex items-center justify-between">
-        <h1 className="font-serif text-2xl text-navy-950">Admin users</h1>
-        <Link
-          href="/users/new"
-          className="rounded-sm bg-brass-500 px-4 py-2 text-sm font-semibold text-white hover:bg-brass-400"
-        >
-          Add user
-        </Link>
-      </div>
-      <p className="mt-2 text-sm text-ink/60">
-        SUPER_ADMIN accounts can manage other admin users. EDITOR accounts can manage people and insights only.
-      </p>
-      <div className="mt-8 overflow-hidden rounded-sm border border-line bg-white">
-        <table className="w-full text-left text-sm">
-          <thead className="bg-navy-950/5 text-xs uppercase tracking-wide text-ink/60">
-            <tr>
-              <th className="px-4 py-3">Name</th>
-              <th className="px-4 py-3">Email</th>
-              <th className="px-4 py-3">Role</th>
-              <th className="px-4 py-3" />
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-line">
-            {users.map((user) => (
-              <tr key={user.id}>
-                <td className="px-4 py-3 font-medium text-navy-950">
-                  {user.name}
-                  {user.id === meId ? (
-                    <span className="ml-2 text-xs text-ink/40">(you)</span>
-                  ) : null}
-                </td>
-                <td className="px-4 py-3 text-ink/70">{user.email}</td>
-                <td className="px-4 py-3 text-ink/70">{user.role.replace("_", " ")}</td>
-                <td className="px-4 py-3 text-right">
-                  {user.id !== meId ? (
-                    <form
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        onDelete(user.id);
-                      }}
-                    >
-                      <DeleteButton confirmText={`Remove ${user.name}'s access?`} />
-                    </form>
-                  ) : null}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
+    <>
+      <PageHeader
+        title="Admin users"
+        description="Super admins manage other admin accounts. Editors can manage content but not accounts."
+        actions={
+          <ButtonLink href="/users/new" icon="plus">
+            Add user
+          </ButtonLink>
+        }
+      />
+
+      <DataTable
+        rows={data}
+        columns={columns}
+        status={status}
+        errorMessage={error ?? undefined}
+        onRetry={reload}
+        getRowKey={(row) => row.id}
+        searchPlaceholder="Search by name or email"
+        emptyTitle="No admin users"
+        emptyDescription="At least one super admin account is needed to manage the site."
+        emptyAction={
+          <ButtonLink href="/users/new" icon="plus">
+            Add user
+          </ButtonLink>
+        }
+        rowActions={(row) =>
+          // No delete control on your own account. Locking yourself out of the
+          // panel is not a mistake a confirmation dialog can undo.
+          row.id === meId ? (
+            <span className="pr-xs text-xs text-ink-3">Current account</span>
+          ) : (
+            <DeleteAction
+              label={`Delete ${row.name}`}
+              title={`Remove ${row.name}?`}
+              description={`${row.email} will lose access to the admin panel immediately.`}
+              onError={toast.error}
+              onDelete={async () => {
+                await apiFetch(`/api/admin/users/${row.id}`, { method: "DELETE" });
+                toast.success(`${row.name} removed.`);
+                reload();
+              }}
+            />
+          )
+        }
+      />
+    </>
   );
+}
+
+function initials(name: string) {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "–";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }

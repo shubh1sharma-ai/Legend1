@@ -1,10 +1,16 @@
+import { PageHeader } from "@/components/admin/PageHeader";
 import { PersonForm } from "@/components/admin/PersonForm";
 
 export default function NewPersonPage() {
   return (
-    <div>
-      <h1 className="font-serif text-2xl text-navy-950">Add person</h1>
-      <PersonForm submitLabel="Create profile" />
-    </div>
+    <>
+      <PageHeader
+        title="Add person"
+        description="Create a lawyer profile for the public People page."
+        backHref="/people"
+        backLabel="Back to People"
+      />
+      <PersonForm submitLabel="Create person" />
+    </>
   );
 }

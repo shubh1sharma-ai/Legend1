@@ -1,10 +1,16 @@
+import { PageHeader } from "@/components/admin/PageHeader";
 import { NewUserForm } from "@/components/admin/NewUserForm";
 
-export default function NewAdminUserPage() {
+export default function NewUserPage() {
   return (
-    <div>
-      <h1 className="font-serif text-2xl text-navy-950">Add admin user</h1>
+    <>
+      <PageHeader
+        title="Add admin user"
+        description="Create an account for someone who needs access to this panel."
+        backHref="/users"
+        backLabel="Back to Admin users"
+      />
       <NewUserForm />
-    </div>
+    </>
   );
 }

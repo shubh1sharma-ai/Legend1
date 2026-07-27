@@ -1,0 +1,32 @@
+{
+  "scannedAt": "2026-07-26",
+  "framework": "Next.js 16.2.10 (App Router) + React 19.2.4, three apps: web :3000, admin :3001, api :4000 (Express)",
+  "fontStackFound": "Inter + Source Serif 4 via next/font/google (apps/web/src/app/layout.tsx:2)",
+  "paletteFound": "hex custom properties in :root, mirrored into Tailwind v4 @theme inline (apps/web/src/app/globals.css:9-45, duplicated byte-identical in apps/admin)",
+  "motionFound": "none — no framer-motion / motion / gsap / lenis / three in either app",
+  "spacingFound": "Tailwind v4 defaults, no custom scale",
+  "tokensFound": "none — no tokens.css, no design.md, no .hallmark/ prior to this run",
+  "i18n": "/en + /hi, dictionary-driven, locale resolved in apps/web/src/proxy.ts (Next 16 renamed middleware -> proxy)",
+  "preserved": [
+    "brand hues (logo teal / sage / charcoal) — re-expressed in OKLCH, accent darkened 9L for AA",
+    "all route trees in both apps",
+    "the i18n dictionary indirection and proxy.ts locale resolution",
+    "SEO modules: metadata.ts, json-ld.ts, sitemap.ts, robots.ts, opengraph-image.tsx",
+    "security-headers.ts in both apps",
+    "apps/api entirely — no schema, route, or auth change"
+  ],
+  "introduced": [
+    "design.md + tokens.css (locked multi-page system)",
+    "OKLCH palette, all pairs contrast-checked",
+    "Fraunces / IBM Plex Sans / IBM Plex Mono / IBM Plex Sans Devanagari",
+    "macrostructure families, N6 masthead nav, Ft4 colophon footer",
+    "three motion primitives with reduced-motion fallbacks",
+    "hand-drawn SVG icon set, no emoji, no icon library"
+  ],
+  "dependenciesAdded": [],
+  "dependencyNote": "A motion library was approved but not used. All three motion primitives are CSS plus one shared IntersectionObserver, which keeps every page a server component instead of forcing a client boundary per animated section. Both apps still have zero runtime dependencies beyond next/react.",
+  "conflictsFlagged": [
+    "/hi rendered Devanagari in Inter, which has no Devanagari coverage — every Hindi glyph was falling back to an arbitrary system font. Fixed by scoping IBM Plex Sans Devanagari to :lang(hi).",
+    "homepage stat strip fabricated metrics when SiteMetric was empty (apps/web/src/app/[lang]/page.tsx:63-82). Removed; the section now renders only from CMS rows."
+  ]
+}

@@ -1,51 +1,80 @@
-import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { isLocale, type Locale } from "@/lib/i18n/config";
-import { Container } from "@/components/ui/Container";
-import { Section } from "@/components/ui/Section";
+import { notFound } from "next/navigation";
 import { InsightCard } from "@/components/InsightCard";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { Container } from "@/components/ui/Container";
+import { Rule } from "@/components/ui/Rule";
+import { Section } from "@/components/ui/Section";
 import { getInsights } from "@/lib/data/insights";
+import { isLocale, type Locale } from "@/lib/i18n/config";
+import { getDictionary } from "@/lib/i18n/get-dictionary";
+import { buildPageMetadata } from "@/lib/seo/metadata";
 
 // Admin-managed content — rendered per-request so newly published articles
 // appear immediately without a rebuild.
 export const revalidate = 60;
 
-export const metadata: Metadata = {
-  title: "Insights",
-  description:
-    "Analysis and updates from Indo Legal Services' practice groups.",
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}): Promise<Metadata> {
+  const { lang: raw } = await params;
+  if (!isLocale(raw)) return {};
+  const dict = await getDictionary(raw);
+  return buildPageMetadata({
+    lang: raw,
+    path: "/insights",
+    title: dict.insights.title,
+    description: dict.insights.metaDescription,
+  });
+}
 
-export default async function InsightsPage({ params }: { params: Promise<{ lang: string }> }) {
+/** Macrostructure: 13 · Index-First (browse family). */
+export default async function InsightsPage({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}) {
   const { lang: raw } = await params;
   if (!isLocale(raw)) notFound();
   const lang = raw as Locale;
-  const insights = await getInsights();
+  const [insights, dict] = await Promise.all([getInsights(), getDictionary(lang)]);
 
   return (
     <>
-      <section className="bg-navy-950 text-white">
-        <Container className="py-20 md:py-28">
-          <p className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.2em] text-brass-300">
-            <span className="h-px w-8 bg-brass-300" aria-hidden="true" />
-            Insights
-          </p>
-          <h1 className="mt-6 max-w-2xl text-balance font-serif text-4xl leading-tight md:text-5xl">
-            Analysis from our practice groups
-          </h1>
-          <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/70">
-            Perspectives on the regulatory and commercial developments
-            shaping our clients&apos; decisions.
-          </p>
-        </Container>
-      </section>
+      <PageHeader
+        eyebrow={dict.insights.eyebrow}
+        title={dict.insights.headline}
+        lede={dict.insights.lead}
+        meta={
+          insights.length > 0 ? (
+            <span className="tnum font-outlier text-xs uppercase tracking-[0.14em]">
+              {dict.insights.articleCount.replace("{count}", String(insights.length))}
+            </span>
+          ) : undefined
+        }
+      />
 
       <Section>
-        <div className="max-w-4xl">
-          {insights.map((insight) => (
-            <InsightCard key={insight.slug} insight={insight} lang={lang} />
-          ))}
-        </div>
+        <Container>
+          {insights.length === 0 ? (
+            <p className="max-w-[52ch] text-md text-ink-3">{dict.insights.empty}</p>
+          ) : (
+            <div className="max-w-[64rem]">
+              {insights.map((insight, position) => (
+                <InsightCard
+                  key={insight.slug}
+                  insight={insight}
+                  lang={lang}
+                  index={Math.min(position, 5)}
+                  readMore={dict.common.readMore}
+                />
+              ))}
+              <Rule />
+            </div>
+          )}
+        </Container>
       </Section>
     </>
   );

@@ -1,20 +1,19 @@
 "use client";
 
-import { useActionState } from "react";
-import { useRouter } from "next/navigation";
-import { apiFetch } from "@/lib/api";
-import { Field, INPUT_CLASS } from "./formStyles";
+import { ImageField } from "@/components/admin/ImageField";
+import { Button, ButtonLink } from "@/components/ui/Button";
+import { Field, FieldSet, FormActions, INPUT_SIZED, Select } from "@/components/ui/Field";
+import { useAdminForm } from "@/lib/useAdminForm";
 
 export type TestimonialValues = {
   id?: string;
-  authorName: string;
-  authorTitle: string | null;
   quote: string;
+  authorName?: string;
+  authorTitle?: string | null;
   rating: number | null;
-  displayOrder: number;
+  photoUrl?: string | null;
+  displayOrder?: number;
 };
-
-type FormState = { error?: string } | undefined;
 
 export function TestimonialForm({
   initialValues,
@@ -23,89 +22,110 @@ export function TestimonialForm({
   initialValues?: TestimonialValues;
   submitLabel: string;
 }) {
-  const router = useRouter();
-  const [state, formAction, pending] = useActionState(
-    async (_prev: FormState, formData: FormData): Promise<FormState> => {
-      try {
-        const path = initialValues?.id
-          ? `/api/admin/testimonials/${initialValues.id}`
-          : "/api/admin/testimonials";
-        await apiFetch(path, {
-          method: initialValues?.id ? "PUT" : "POST",
-          body: formData,
-        });
-        router.push("/testimonials");
-        router.refresh();
-        return undefined;
-      } catch (err) {
-        return { error: err instanceof Error ? err.message : "Save failed" };
-      }
-    },
-    undefined
-  );
+  const { action, error, buttonState, pending, cancelHref } = useAdminForm({
+    resource: "testimonials",
+    id: initialValues?.id,
+    asFormData: true,
+  });
 
   return (
-    <form action={formAction} className="mt-8 max-w-2xl space-y-6">
-      <Field label="Author name" htmlFor="authorName">
-        <input
-          id="authorName"
-          name="authorName"
-          required
-          defaultValue={initialValues?.authorName}
-          className={INPUT_CLASS}
-        />
-      </Field>
-      <Field label="Author title" htmlFor="authorTitle">
-        <input
-          id="authorTitle"
-          name="authorTitle"
-          defaultValue={initialValues?.authorTitle ?? ""}
-          className={INPUT_CLASS}
-        />
-      </Field>
-      <Field label="Quote" htmlFor="quote">
-        <textarea
-          id="quote"
-          name="quote"
-          required
-          rows={5}
-          defaultValue={initialValues?.quote}
-          className={INPUT_CLASS}
-        />
-      </Field>
-      <div className="grid gap-6 sm:grid-cols-2">
-        <Field label="Rating (1–5, optional)" htmlFor="rating">
-          <input
-            id="rating"
-            name="rating"
-            type="number"
-            min={1}
-            max={5}
-            defaultValue={initialValues?.rating ?? ""}
-            className={INPUT_CLASS}
-          />
-        </Field>
-        <Field label="Display order" htmlFor="displayOrder">
-          <input
-            id="displayOrder"
-            name="displayOrder"
-            type="number"
-            defaultValue={initialValues?.displayOrder ?? 0}
-            className={INPUT_CLASS}
-          />
-        </Field>
-      </div>
-      <Field label="Photo (optional)" htmlFor="photo">
-        <input id="photo" name="photo" type="file" accept="image/*" className={INPUT_CLASS} />
-      </Field>
-      {state?.error ? <p className="text-sm text-red-600">{state.error}</p> : null}
-      <button
-        type="submit"
-        disabled={pending}
-        className="rounded-sm bg-brass-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brass-400 disabled:opacity-60"
+    <form action={action} className="grid gap-xl rounded-card border border-rule bg-paper-3 p-lg">
+      <FieldSet
+        legend="Quote"
+        description="Runs at display size on the public page, so a focused two or three sentences reads far better than a long paragraph."
+        className="border-t-0 pt-0"
       >
-        {pending ? "Saving…" : submitLabel}
-      </button>
+        <Field label="Quote" htmlFor="quote" required>
+          <textarea
+            id="quote"
+            name="quote"
+            rows={5}
+            required
+            defaultValue={initialValues?.quote}
+            className={`${INPUT_SIZED} resize-y`}
+          />
+        </Field>
+      </FieldSet>
+
+      <FieldSet legend="Attribution">
+        <div className="grid gap-lg sm:grid-cols-2">
+          <Field label="Author name" htmlFor="authorName" required>
+            <input
+              id="authorName"
+              name="authorName"
+              required
+              defaultValue={initialValues?.authorName ?? ""}
+              className={INPUT_SIZED}
+            />
+          </Field>
+
+          <Field
+            label="Author title"
+            htmlFor="authorTitle"
+            hint="Role and organisation, if permitted."
+          >
+            <input
+              id="authorTitle"
+              name="authorTitle"
+              defaultValue={initialValues?.authorTitle ?? ""}
+              className={INPUT_SIZED}
+            />
+          </Field>
+        </div>
+
+        <div className="grid gap-lg sm:grid-cols-2">
+          <Field label="Rating" htmlFor="rating" hint="Optional. Leave unset to hide it.">
+            <Select
+              id="rating"
+              name="rating"
+              defaultValue={initialValues?.rating != null ? String(initialValues.rating) : ""}
+            >
+              <option value="">No rating</option>
+              {[5, 4, 3, 2, 1].map((value) => (
+                <option key={value} value={value}>
+                  {value} of 5
+                </option>
+              ))}
+            </Select>
+          </Field>
+
+          <Field label="Display order" htmlFor="displayOrder" hint="Lower numbers first.">
+            <input
+              id="displayOrder"
+              name="displayOrder"
+              type="number"
+              defaultValue={initialValues?.displayOrder ?? 0}
+              className={INPUT_SIZED}
+            />
+          </Field>
+        </div>
+      </FieldSet>
+
+      <FieldSet
+        legend="Photograph"
+        description="Optional. Without one, the author's initials are shown instead."
+      >
+        <ImageField
+          name="photo"
+          currentUrl={initialValues?.photoUrl}
+          aspect="1 / 1"
+          previewWidth="w-24"
+        />
+      </FieldSet>
+
+      <FormActions error={error}>
+        <Button type="submit" state={buttonState}>
+          {submitLabel}
+        </Button>
+        <ButtonLink href={cancelHref} variant="secondary">
+          Cancel
+        </ButtonLink>
+        {pending ? (
+          <span className="text-xs text-ink-3" aria-live="polite">
+            Saving…
+          </span>
+        ) : null}
+      </FormActions>
     </form>
   );
 }

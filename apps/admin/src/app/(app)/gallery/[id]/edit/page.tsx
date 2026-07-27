@@ -1,24 +1,22 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
+import { RecordEditor } from "@/components/admin/RecordEditor";
 import { GalleryForm, type GalleryValues } from "@/components/admin/GalleryForm";
-import { apiFetch } from "@/lib/api";
 
 export default function EditGalleryPage() {
   const params = useParams<{ id: string }>();
-  const [row, setRow] = useState<GalleryValues | null>(null);
-
-  useEffect(() => {
-    apiFetch<GalleryValues>(`/api/admin/gallery/${params.id}`).then(setRow).catch(console.error);
-  }, [params.id]);
-
-  if (!row) return <p className="text-sm text-ink/50">Loading…</p>;
 
   return (
-    <div>
-      <h1 className="font-serif text-2xl text-navy-950">Edit gallery image</h1>
-      <GalleryForm initialValues={row} submitLabel="Save changes" />
-    </div>
+    <RecordEditor<GalleryValues & { id: string }>
+      resource="gallery"
+      id={params.id}
+      backHref="/gallery"
+      backLabel="Back to Gallery"
+      title={(record) => `Edit ${(record.caption || "image")}`}
+      description="Changes appear on the public site within a minute."
+    >
+      {(record) => <GalleryForm initialValues={record} submitLabel="Save changes" />}
+    </RecordEditor>
   );
 }

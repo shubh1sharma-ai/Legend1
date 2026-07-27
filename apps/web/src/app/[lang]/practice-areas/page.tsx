@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Container } from "@/components/ui/Container";
-import { Section, SectionHeading } from "@/components/ui/Section";
+import { PageHeader } from "@/components/layout/PageHeader";
 import { PracticeAreaCard } from "@/components/PracticeAreaCard";
+import { Container } from "@/components/ui/Container";
+import { Rule } from "@/components/ui/Rule";
+import { Section } from "@/components/ui/Section";
 import { practiceAreas, practiceCategories } from "@/lib/data/practice-areas";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
-import {
-  categoryLabel,
-  localizePracticeAreas,
-} from "@/lib/i18n/localize-practice";
+import { categoryLabel, localizePracticeAreas } from "@/lib/i18n/localize-practice";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 
 export async function generateMetadata({
@@ -28,6 +27,14 @@ export async function generateMetadata({
   });
 }
 
+/**
+ * Macrostructure: 13 · Index-First (browse family).
+ *
+ * The list is the page. Previously this was two three-up grids of bordered
+ * cards; a firm's practice list is an index, and an index is a set of ruled
+ * rows. Numbering runs continuously across both categories so the ordinals mean
+ * something — position in the firm's practice index, not a decorative counter.
+ */
 export default async function PracticeAreasPage({
   params,
 }: {
@@ -39,42 +46,64 @@ export default async function PracticeAreasPage({
   const dict = await getDictionary(lang);
   const areas = localizePracticeAreas(practiceAreas, lang, dict);
 
+  // Ordinals run continuously across both categories, so they read as position
+  // in the firm's practice index rather than restarting per group. Each group's
+  // starting offset is derived from the groups before it — no counter mutated
+  // during render, which is neither concurrent-safe nor allowed by React's
+  // immutability lint.
+  const groups = practiceCategories
+    .map((category) => ({
+      category,
+      members: areas.filter((area) => area.category === category),
+    }))
+    .filter((group) => group.members.length > 0)
+    .map((group, index, all) => ({
+      ...group,
+      offset: all
+        .slice(0, index)
+        .reduce((total, previous) => total + previous.members.length, 0),
+    }));
+
   return (
     <>
-      <section className="bg-navy-950 text-white">
-        <Container className="py-20 md:py-28">
-          <p className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.2em] text-brass-300">
-            <span className="h-px w-8 bg-brass-300" aria-hidden="true" />
-            {dict.practiceAreas.eyebrow}
-          </p>
-          <h1 className="mt-6 max-w-2xl text-balance font-serif text-4xl leading-tight md:text-5xl">
-            {dict.practiceAreas.headline}
-          </h1>
-          <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/70">
-            {dict.practiceAreas.lead}
-          </p>
-        </Container>
-      </section>
+      <PageHeader
+        eyebrow={dict.practiceAreas.eyebrow}
+        title={dict.practiceAreas.headline}
+        lede={dict.practiceAreas.lead}
+        meta={
+          <span className="tnum font-outlier text-xs uppercase tracking-[0.14em]">
+            {areas.length} {dict.nav.practiceAreas}
+          </span>
+        }
+      />
 
-      {practiceCategories.map((category) => {
-        const group = areas.filter((area) => area.category === category);
-        return (
-          <Section key={category}>
-            <SectionHeading title={categoryLabel(category, dict)} />
-            <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {group.map((area) => (
+      {groups.map(({ category, members, offset }, categoryIndex) => (
+        <Section
+          key={category}
+          pad={categoryIndex === 0 ? "default" : "tight"}
+          tone={categoryIndex % 2 === 1 ? "paper-2" : "paper"}
+        >
+          <Container>
+            <h2 className="text-xl leading-tight opsz-display-s md:text-2xl">
+              {categoryLabel(category, dict)}
+            </h2>
+
+            <div className="mt-xl">
+              {members.map((area, position) => (
                 <PracticeAreaCard
                   key={area.slug}
                   area={area}
                   lang={lang}
-                  categoryLabel={categoryLabel(area.category, dict)}
-                  learnMore={lang === "hi" ? "और जानें" : "Learn more"}
+                  ordinal={offset + position + 1}
+                  index={Math.min(position, 5)}
+                  learnMore={dict.common.learnMore}
                 />
               ))}
+              <Rule />
             </div>
-          </Section>
-        );
-      })}
+          </Container>
+        </Section>
+      ))}
     </>
   );
 }

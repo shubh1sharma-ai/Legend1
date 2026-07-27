@@ -35,7 +35,18 @@
     "hindi": "हिन्दी",
     "copyright": "© {year} Indo Legal Services. All rights reserved.",
     "disclaimerBlurb": "This website does not constitute advertising or solicitation.",
-    "readDisclaimer": "Read our full disclaimer"
+    "readDisclaimer": "Read our full disclaimer",
+    "menu": "Menu",
+    "close": "Close",
+    "established": "Est. {founded}",
+    "firm": "The Firm",
+    "colophonLead": "Corporate counsel for Indian and international business, from a single Delhi office.",
+    "browsePracticeAreas": "Browse all practice areas",
+    "readMore": "Read more",
+    "viewProfile": "View profile",
+    "learnMore": "Learn more",
+    "backTo": "Back to {section}",
+    "nothingYet": "Nothing published here yet."
   },
   "home": {
     "eyebrow": "Corporate & Commercial Law · New Delhi",
@@ -192,5 +203,80 @@
         "summary": "Internal investigations, regulatory inquiries, and defence in white-collar matters."
       }
     }
+  },
+  "people": {
+    "title": "Our People",
+    "metaDescription": "Meet the partners, advisors, and associates of Indo Legal Services.",
+    "eyebrow": "Our People",
+    "headline": "The team behind every matter",
+    "lead": "Partners stay close to the work. The lawyer you meet is the lawyer accountable for the outcome.",
+    "groups": {
+      "Leadership": "Leadership",
+      "Advisory Board": "Advisory Board",
+      "Team": "Team"
+    },
+    "credentials": "Credentials",
+    "contact": "Contact",
+    "empty": "Profiles will appear here once added from the admin panel."
+  },
+  "insights": {
+    "title": "Insights",
+    "metaDescription": "Analysis and updates from Indo Legal Services’ practice groups.",
+    "eyebrow": "Insights",
+    "headline": "Analysis from our practice groups",
+    "lead": "Perspectives on the regulatory and commercial developments shaping our clients’ decisions.",
+    "more": "More insights",
+    "empty": "Articles will appear here once published from the admin panel.",
+    "articleCount": "{count} published"
+  },
+  "gallery": {
+    "title": "Gallery",
+    "metaDescription": "Photographs from the Indo Legal Services office, team, and events.",
+    "eyebrow": "Gallery",
+    "headline": "Life at the firm",
+    "lead": "The office, the team, and the moments in between.",
+    "empty": "Photographs will appear here once uploaded from the admin panel.",
+    "slotLabel": "Image to supply"
+  },
+  "clients": {
+    "title": "Clients",
+    "metaDescription": "The sectors and organisations Indo Legal Services advises.",
+    "eyebrow": "Clients",
+    "headline": "Who we act for",
+    "lead": "We advise Indian and international businesses across the sectors below.",
+    "sectorsTitle": "Sectors we serve",
+    "empty": "Client entries will appear here once added from the admin panel."
+  },
+  "testimonials": {
+    "title": "Testimonials",
+    "metaDescription": "What clients say about working with Indo Legal Services.",
+    "eyebrow": "Testimonials",
+    "headline": "In our clients’ words",
+    "lead": "Feedback from the organisations and individuals we act for.",
+    "empty": "Testimonials will appear here once added from the admin panel."
+  },
+  "careers": {
+    "title": "Careers",
+    "metaDescription": "Openings and applications at Indo Legal Services.",
+    "eyebrow": "Careers",
+    "headline": "Build a practice here",
+    "lead": "We hire lawyers who want responsibility early and partners who stay close to their work.",
+    "openingsTitle": "Current openings",
+    "empty": "There are no open positions right now. Write to us and we’ll keep your details on file.",
+    "applyLead": "Send your CV and a short note about the work you want to do.",
+    "type": "Type",
+    "location": "Location"
+  },
+  "notableMatters": {
+    "title": "Notable Matters",
+    "metaDescription": "A selection of matters handled by Indo Legal Services.",
+    "eyebrow": "Notable Matters",
+    "headline": "A sense of the work",
+    "lead": "A selection of matters our teams have handled. Client identities are withheld where confidentiality applies.",
+    "outcome": "Outcome",
+    "confidential": "Client confidential",
+    "empty": "Matters will appear here once added from the admin panel.",
+    "pendingReview": "These entries are placeholders. Under the Bar Council of India rules on advertising and solicitation, matter names, party names, and outcomes are published only after compliance review.",
+    "practiceArea": "Practice area"
   }
 }

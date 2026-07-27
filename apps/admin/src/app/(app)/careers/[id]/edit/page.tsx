@@ -1,24 +1,22 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
+import { RecordEditor } from "@/components/admin/RecordEditor";
 import { JobForm, type JobValues } from "@/components/admin/JobForm";
-import { apiFetch } from "@/lib/api";
 
 export default function EditJobPage() {
   const params = useParams<{ id: string }>();
-  const [job, setJob] = useState<JobValues | null>(null);
-
-  useEffect(() => {
-    apiFetch<JobValues>(`/api/admin/jobs/${params.id}`).then(setJob).catch(console.error);
-  }, [params.id]);
-
-  if (!job) return <p className="text-sm text-ink/50">Loading…</p>;
 
   return (
-    <div>
-      <h1 className="font-serif text-2xl text-navy-950">Edit opening</h1>
-      <JobForm initialValues={job} submitLabel="Save changes" />
-    </div>
+    <RecordEditor<JobValues & { id: string }>
+      resource="jobs"
+      id={params.id}
+      backHref="/careers"
+      backLabel="Back to Careers"
+      title={(record) => `Edit ${record.title}`}
+      description="Changes appear on the public site within a minute."
+    >
+      {(record) => <JobForm initialValues={record} submitLabel="Save changes" />}
+    </RecordEditor>
   );
 }

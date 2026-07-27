@@ -1,17 +1,45 @@
 import type { Metadata } from "next";
-import { Inter, Source_Serif_4 } from "next/font/google";
+import { Fraunces, IBM_Plex_Mono, IBM_Plex_Sans, IBM_Plex_Sans_Devanagari } from "next/font/google";
 import { rootMetadataBase } from "@/lib/seo/metadata";
 import "./globals.css";
 
-const inter = Inter({
-  variable: "--font-inter",
+/**
+ * 2 + 1, plus a script sibling — see design.md § Typography.
+ *
+ * Fraunces defaults to SOFT 0 / WONK 0, which is the authoritative cut, so only
+ * the optical-size axis is loaded. opsz lets display type use the 96pt drawing
+ * (flatter serifs, higher contrast) and running text the 16pt one.
+ */
+const fraunces = Fraunces({
+  variable: "--font-fraunces",
   subsets: ["latin"],
+  axes: ["opsz"],
   display: "swap",
 });
 
-const sourceSerif = Source_Serif_4({
-  variable: "--font-source-serif",
+const plexSans = IBM_Plex_Sans({
+  variable: "--font-plex-sans",
   subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  display: "swap",
+});
+
+const plexMono = IBM_Plex_Mono({
+  variable: "--font-plex-mono",
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  display: "swap",
+});
+
+/**
+ * Devanagari coverage for /hi. Neither Inter (the previous body face) nor
+ * Fraunces carries Devanagari, so every Hindi glyph was falling back to whatever
+ * the OS happened to supply. Scoped to :lang(hi) in globals.css.
+ */
+const plexDevanagari = IBM_Plex_Sans_Devanagari({
+  variable: "--font-plex-deva",
+  subsets: ["devanagari", "latin"],
+  weight: ["400", "500", "600"],
   display: "swap",
 });
 
@@ -37,6 +65,13 @@ export const metadata: Metadata = {
   },
 };
 
+/**
+ * Sets `html.js` before first paint. The reveal primitive keys its hidden state
+ * off that class, so content is visible by default and only becomes animatable
+ * once we know scripting is available — no blank page if hydration never runs.
+ */
+const BOOT = `document.documentElement.classList.add("js")`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -46,9 +81,12 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${inter.variable} ${sourceSerif.variable} h-full antialiased`}
+      className={`${fraunces.variable} ${plexSans.variable} ${plexMono.variable} ${plexDevanagari.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col bg-paper text-ink">{children}</body>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: BOOT }} />
+      </head>
+      <body className="flex min-h-full flex-col bg-paper text-ink-2">{children}</body>
     </html>
   );
 }

@@ -1,26 +1,24 @@
 import type { Metadata } from "next";
-import { isLocale, type Locale } from "@/lib/i18n/config";
-import { localePath } from "@/lib/i18n/path";
-import Link from "next/link";
+import Image from "next/image";
 import { notFound } from "next/navigation";
-import { Container } from "@/components/ui/Container";
-import { Section } from "@/components/ui/Section";
 import { InsightCard } from "@/components/InsightCard";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { SlugMark } from "@/components/media/Placeholders";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { TextAction } from "@/components/ui/Action";
+import { Container } from "@/components/ui/Container";
+import { Rule } from "@/components/ui/Rule";
+import { Section } from "@/components/ui/Section";
 import { getInsight, getInsights } from "@/lib/data/insights";
+import { isLocale, type Locale } from "@/lib/i18n/config";
+import { getDictionary } from "@/lib/i18n/get-dictionary";
+import { localePath } from "@/lib/i18n/path";
+import { shouldUnoptimizeImage } from "@/lib/media";
 import { articleJsonLd } from "@/lib/seo/json-ld";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import { absoluteUrl } from "@/lib/seo/site-url";
 
 export const revalidate = 60;
-
-function formatDate(date: string, lang: Locale) {
-  return new Date(date).toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
-}
 
 export async function generateMetadata({
   params,
@@ -41,6 +39,13 @@ export async function generateMetadata({
   });
 }
 
+/**
+ * Macrostructure: 02 · Long Document (content family).
+ *
+ * Single column at `--measure`, no reveals, no sidebar. The summary runs as a
+ * lede above the rule; the body follows at 1.7 line-height. An article should
+ * read like an article.
+ */
 export default async function InsightPage({
   params,
 }: {
@@ -49,12 +54,23 @@ export default async function InsightPage({
   const { lang: raw, slug } = await params;
   if (!isLocale(raw)) notFound();
   const lang = raw as Locale;
-  const insight = await getInsight(slug);
+
+  const [insight, dict] = await Promise.all([getInsight(slug), getDictionary(lang)]);
   if (!insight) notFound();
 
   const allInsights = await getInsights();
-  const related = allInsights.filter((i) => i.slug !== insight.slug).slice(0, 2);
+  const related = allInsights.filter((item) => item.slug !== insight.slug).slice(0, 2);
   const url = absoluteUrl(localePath(lang, `/insights/${insight.slug}`));
+
+  const parsed = new Date(insight.date);
+  const valid = !Number.isNaN(parsed.getTime());
+  const formatted = valid
+    ? parsed.toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      })
+    : null;
 
   return (
     <>
@@ -67,43 +83,80 @@ export default async function InsightPage({
           image: insight.coverImageUrl,
         })}
       />
-      <section className="bg-navy-950 text-white">
-        <Container className="py-20 md:py-28">
-          <p className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.2em] text-brass-300">
-            <span className="h-px w-8 bg-brass-300" aria-hidden="true" />
-            {insight.category}
-          </p>
-          <h1 className="mt-6 max-w-3xl text-balance font-serif text-4xl leading-tight md:text-5xl">
-            {insight.title}
-          </h1>
-          <p className="mt-6 text-sm text-white/60">{formatDate(insight.date, lang)}</p>
-        </Container>
-      </section>
+
+      <PageHeader
+        eyebrow={insight.category}
+        title={insight.title}
+        lede={insight.summary}
+        meta={
+          formatted ? (
+            <time dateTime={parsed.toISOString().slice(0, 10)} className="tnum">
+              {formatted}
+            </time>
+          ) : undefined
+        }
+        aside={
+          <TextAction href={localePath(lang, "/insights")}>
+            {dict.common.backTo.replace("{section}", dict.nav.insights)}
+          </TextAction>
+        }
+      />
 
       <Section>
-        <div className="mx-auto max-w-2xl space-y-5 text-base leading-relaxed text-ink/70">
-          {insight.body.map((paragraph, index) => (
-            <p key={index}>{paragraph}</p>
-          ))}
-        </div>
-        <div className="mx-auto mt-12 max-w-2xl">
-          <Link
-            href={localePath(lang, "/insights")}
-            className="inline-flex items-center gap-2 text-sm font-semibold text-navy-950 hover:text-brass-500"
-          >
-            ← Back to all insights
-          </Link>
-        </div>
+        <Container>
+          <article className="max-w-[46rem]">
+            <figure className="mb-2xl">
+              <div className="relative aspect-[16/9] w-full overflow-hidden bg-paper-2">
+                {insight.coverImageUrl ? (
+                  <Image
+                    src={insight.coverImageUrl}
+                    alt=""
+                    fill
+                    priority
+                    unoptimized={shouldUnoptimizeImage(insight.coverImageUrl)}
+                    sizes="(min-width: 768px) 46rem, 100vw"
+                    className="object-cover"
+                  />
+                ) : (
+                  <SlugMark slug={insight.slug} className="h-full w-full" />
+                )}
+              </div>
+            </figure>
+
+            <div className="prose-doc">
+              {insight.body.map((paragraph, index) => (
+                <p key={index}>{paragraph}</p>
+              ))}
+            </div>
+
+            <div className="mt-2xl">
+              <Rule />
+              <div className="mt-lg">
+                <TextAction href={localePath(lang, "/insights")}>
+                  {dict.common.backTo.replace("{section}", dict.nav.insights)}
+                </TextAction>
+              </div>
+            </div>
+          </article>
+        </Container>
       </Section>
 
-      {related.length ? (
-        <Section className="bg-white">
-          <h2 className="font-serif text-2xl text-navy-950">More Insights</h2>
-          <div className="mt-8 max-w-4xl">
-            {related.map((i) => (
-              <InsightCard key={i.slug} insight={i} lang={lang} />
-            ))}
-          </div>
+      {related.length > 0 ? (
+        <Section tone="paper-2" pad="tight">
+          <Container>
+            <h2 className="text-xl leading-tight opsz-display-s">{dict.insights.more}</h2>
+            <div className="mt-xl max-w-[64rem]">
+              {related.map((item, position) => (
+                <InsightCard
+                  key={item.slug}
+                  insight={item}
+                  lang={lang}
+                  index={position}
+                  readMore={dict.common.readMore}
+                />
+              ))}
+            </div>
+          </Container>
         </Section>
       ) : null}
     </>

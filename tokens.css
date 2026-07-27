@@ -1,0 +1,136 @@
+/* Hallmark · genre: editorial · design-system: design.md · designed-as-app
+ * Indo Legal Services — portable token set. Shared verbatim by apps/web and apps/admin.
+ *
+ * Anchored on the ILS logo: teal #009890 · sage #789088 · charcoal #303838.
+ * The logo teal is oklch(61.3% .106 188); --color-accent sits 9 points darker so
+ * white text on a teal fill clears WCAG AA (4.93:1). Same hue, honest contrast.
+ *
+ * Every pair below has been checked. Do not hand-edit a lightness without re-running
+ * the contrast check — the values are load-bearing, not decorative.
+ */
+
+:root {
+  /* ── Surfaces ─────────────────────────────────────────────────────────── */
+  --color-paper: oklch(97.4% 0.006 160); /* page ground — tinted, never #fff  */
+  --color-paper-2: oklch(94.6% 0.008 168); /* banded / recessed sections      */
+  --color-paper-3: oklch(99.2% 0.003 160); /* lifted cards, inputs            */
+
+  /* ── Ink ──────────────────────────────────────────────────────────────── */
+  --color-ink: oklch(24% 0.014 190); /* display + headings · 15.3:1 on paper  */
+  --color-ink-2: oklch(46% 0.016 185); /* body copy         ·  6.6:1          */
+  --color-ink-3: oklch(53.5% 0.015 183); /* meta, captions  ·  4.8:1          */
+
+  /* ── Rules ────────────────────────────────────────────────────────────── */
+  --color-rule: oklch(88% 0.01 175);
+  --color-rule-strong: oklch(78% 0.012 175);
+
+  /* ── Accent — the landmark. Target ≤5% of any viewport. ───────────────── */
+  --color-accent: oklch(52% 0.1 189); /* fills          · white on it 4.9:1   */
+  --color-accent-hover: oklch(46% 0.098 190);
+  --color-accent-deep: oklch(45% 0.095 190); /* accent TEXT on paper · 6.5:1  */
+  --color-accent-lift: oklch(72% 0.115 188); /* accent on dark       · 7.6:1  */
+  --color-accent-soft: oklch(93.5% 0.028 186); /* tint bands, chips           */
+  --color-accent-ink: oklch(98.5% 0.004 190); /* text ON accent fills         */
+
+  /* ── Dark folds ───────────────────────────────────────────────────────── */
+  --color-ground: oklch(20.5% 0.014 192);
+  --color-ground-2: oklch(26% 0.014 192);
+  --color-on-ground: oklch(95% 0.006 180); /* 15.5:1 on ground                */
+  --color-on-ground-2: oklch(74% 0.012 182); /*  7.8:1                        */
+  --color-on-ground-rule: oklch(34% 0.012 190);
+
+  /* ── The logo's third tone. Fallback art, secondary rules. ────────────── */
+  --color-sage: oklch(63.2% 0.03 173);
+  --color-sage-soft: oklch(91% 0.015 170);
+
+  /* ── Focus. Off-hue on purpose: a teal ring on a teal button is invisible.
+        3.2:1 on paper · 5.3:1 on ground. ─────────────────────────────────── */
+  --color-focus: oklch(62% 0.15 225);
+
+  /* ── Status (admin) ───────────────────────────────────────────────────── */
+  --color-danger: oklch(50% 0.185 26);
+  --color-danger-soft: oklch(94.5% 0.03 26);
+  --color-danger-lift: oklch(72% 0.15 28);
+  --color-warn: oklch(52.5% 0.128 72);
+  --color-warn-soft: oklch(95% 0.04 80);
+  --color-warn-lift: oklch(78% 0.14 80);
+  --color-success: oklch(50% 0.115 155);
+  --color-success-soft: oklch(94.5% 0.035 155);
+  --color-success-lift: oklch(74% 0.13 158);
+
+  /* ── Type ─────────────────────────────────────────────────────────────── */
+  /* 2+1: Fraunces display · IBM Plex Sans body · IBM Plex Mono outlier.
+     The Devanagari sibling is a script fallback, not a fourth family — it is
+     never used for Latin text. Families are injected by next/font at runtime. */
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-body: var(--font-plex-sans), var(--font-plex-deva), ui-sans-serif, system-ui, sans-serif;
+  --font-outlier: var(--font-plex-mono), ui-monospace, "SFMono-Regular", monospace;
+  /* Fraunces carries no Devanagari. Hindi display falls to the Plex sibling
+     rather than an arbitrary system serif. Applied via :lang(hi) in globals.css. */
+  --font-display-deva: var(--font-plex-deva), ui-sans-serif, system-ui, sans-serif;
+
+  /* Major third, 1.25, from a 16px body. Five sizes per page, no more. */
+  --text-xs: 0.75rem; /* 12px — labels, colophon                             */
+  --text-sm: 0.875rem; /* 14px — meta, table cells                           */
+  --text-base: 1rem; /* 16px — body floor                                    */
+  --text-md: 1.125rem; /* 18px — lede                                        */
+  --text-lg: 1.375rem; /* 22px — card titles                                 */
+  --text-xl: 1.75rem; /* 28px — h3                                           */
+  --text-2xl: 2.1875rem; /* 35px — h2                                        */
+  --text-3xl: 2.75rem; /* 44px — page titles                                 */
+  --text-display-s: clamp(2.25rem, 3.2vw + 1rem, 3.5rem);
+  --text-display: clamp(2.75rem, 5vw + 1rem, 5.25rem);
+
+  /* Fraunces optical size. SOFT and WONK already default to 0 — the authoritative
+     cut — so only opsz is loaded. Display type asks for the 96pt drawing (flatter
+     serifs, higher contrast); running text asks for the 16pt drawing. */
+  --display-opsz: "opsz" 96;
+  --display-opsz-s: "opsz" 40;
+  --display-tracking: -0.022em;
+
+  /* ── Space — 4pt base, named by role ──────────────────────────────────── */
+  --space-3xs: 0.125rem;
+  --space-2xs: 0.25rem;
+  --space-xs: 0.5rem;
+  --space-sm: 0.75rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.5rem;
+  --space-2xl: 4rem;
+  --space-3xl: 6rem;
+  --space-4xl: 9rem;
+
+  --page-gutter: clamp(1.25rem, 5vw, 4rem);
+  --measure: 65ch;
+  --measure-tight: 46ch;
+
+  /* ── Rules, radii ─────────────────────────────────────────────────────── */
+  --rule-hair: 1px;
+  --rule-thick: 2px;
+  /* Near-square on purpose. A law firm is not a consumer app. */
+  --radius-card: 2px;
+  --radius-input: 2px;
+  --radius-pill: 999px;
+
+  /* ── Motion ───────────────────────────────────────────────────────────── */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+
+  /* ── Depth — one shadow, never stacked ────────────────────────────────── */
+  --shadow-whisper: 0 1px 2px oklch(20% 0.01 190 / 0.05);
+  --shadow-hairline: 0 0 0 1px oklch(30% 0.01 190 / 0.06);
+  --shadow-raised: 0 2px 8px oklch(20% 0.01 190 / 0.07);
+
+  /* ── Z — six named levels, never freestyle ────────────────────────────── */
+  --z-base: 1;
+  --z-raised: 10;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-modal: 400;
+  --z-toast: 500;
+  --z-tooltip: 600;
+}

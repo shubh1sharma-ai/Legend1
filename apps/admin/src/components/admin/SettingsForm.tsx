@@ -1,8 +1,10 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { Button } from "@/components/ui/Button";
+import { Field, FieldSet, FormActions, INPUT_SIZED } from "@/components/ui/Field";
+import { Icon } from "@/components/ui/Icon";
 import { apiFetch } from "@/lib/api";
-import { Field, INPUT_CLASS } from "./formStyles";
 
 export type SettingsValues = {
   phone: string;
@@ -20,26 +22,38 @@ export type SettingsValues = {
 
 type FormState = { error?: string; ok?: boolean } | undefined;
 
+/**
+ * Firm contact details, office hours, social links, sectors.
+ *
+ * Everything here appears in the public footer colophon and on the contact page,
+ * which is worth saying out loud in the UI — it is the one form where a typo is
+ * visible on every page of the site at once.
+ *
+ * Hours and sectors stay as pipe- and newline-delimited textareas, matching the
+ * shape the API already accepts. The parsing is unchanged; only the labelling and
+ * the live preview of how hours will be read are new.
+ */
 export function SettingsForm({ initialValues }: { initialValues: SettingsValues }) {
   const [hoursText, setHoursText] = useState(
-    initialValues.hours.map((h) => `${h.days}|${h.time}`).join("\n")
+    initialValues.hours.map((hour) => `${hour.days}|${hour.time}`).join("\n")
   );
   const [sectorsText, setSectorsText] = useState(initialValues.sectorsServed.join("\n"));
 
+  const parsedHours = hoursText
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => {
+      const [days, time] = line.split("|").map((part) => part.trim());
+      return { days: days || line, time: time || "" };
+    });
+
   const [state, formAction, pending] = useActionState(
-    async (_prev: FormState, formData: FormData): Promise<FormState> => {
+    async (_previous: FormState, formData: FormData): Promise<FormState> => {
       try {
-        const hours = hoursText
-          .split("\n")
-          .map((line) => line.trim())
-          .filter(Boolean)
-          .map((line) => {
-            const [days, time] = line.split("|").map((p) => p.trim());
-            return { days: days || line, time: time || "" };
-          });
         const sectorsServed = sectorsText
           .split("\n")
-          .map((s) => s.trim())
+          .map((sector) => sector.trim())
           .filter(Boolean);
 
         await apiFetch("/api/admin/settings", {
@@ -53,7 +67,7 @@ export function SettingsForm({ initialValues }: { initialValues: SettingsValues 
             city: formData.get("city"),
             postalCode: formData.get("postalCode"),
             country: formData.get("country"),
-            hours,
+            hours: parsedHours,
             social: {
               linkedin: String(formData.get("linkedin") ?? ""),
               instagram: String(formData.get("instagram") ?? ""),
@@ -63,117 +77,214 @@ export function SettingsForm({ initialValues }: { initialValues: SettingsValues 
           }),
         });
         return { ok: true };
-      } catch (err) {
-        return { error: err instanceof Error ? err.message : "Save failed" };
+      } catch (cause) {
+        return {
+          error: cause instanceof Error ? cause.message : "Could not save. Please try again.",
+        };
       }
     },
     undefined
   );
 
   return (
-    <form action={formAction} className="mt-8 max-w-2xl space-y-6">
-      <div className="grid gap-6 sm:grid-cols-2">
-        <Field label="Phone (display)" htmlFor="phone">
-          <input id="phone" name="phone" required defaultValue={initialValues.phone} className={INPUT_CLASS} />
-        </Field>
-        <Field label="Phone (tel: href)" htmlFor="phoneHref" hint="Digits only, with country code">
-          <input
-            id="phoneHref"
-            name="phoneHref"
-            required
-            defaultValue={initialValues.phoneHref}
-            className={INPUT_CLASS}
-          />
-        </Field>
-      </div>
-      <Field label="Email" htmlFor="email">
-        <input id="email" name="email" type="email" required defaultValue={initialValues.email} className={INPUT_CLASS} />
-      </Field>
-      <Field label="Address line 1" htmlFor="addressLine1">
-        <input
-          id="addressLine1"
-          name="addressLine1"
-          required
-          defaultValue={initialValues.addressLine1}
-          className={INPUT_CLASS}
-        />
-      </Field>
-      <Field label="Address line 2" htmlFor="addressLine2">
-        <input
-          id="addressLine2"
-          name="addressLine2"
-          defaultValue={initialValues.addressLine2 ?? ""}
-          className={INPUT_CLASS}
-        />
-      </Field>
-      <div className="grid gap-6 sm:grid-cols-3">
-        <Field label="City" htmlFor="city">
-          <input id="city" name="city" required defaultValue={initialValues.city} className={INPUT_CLASS} />
-        </Field>
-        <Field label="Postal code" htmlFor="postalCode">
-          <input
-            id="postalCode"
-            name="postalCode"
-            required
-            defaultValue={initialValues.postalCode}
-            className={INPUT_CLASS}
-          />
-        </Field>
-        <Field label="Country" htmlFor="country">
-          <input id="country" name="country" required defaultValue={initialValues.country} className={INPUT_CLASS} />
-        </Field>
-      </div>
-      <Field label="Office hours" hint="One per line: Days|Time">
-        <textarea
-          value={hoursText}
-          onChange={(e) => setHoursText(e.target.value)}
-          rows={3}
-          className={INPUT_CLASS}
-        />
-      </Field>
-      <div className="grid gap-6 sm:grid-cols-3">
-        <Field label="LinkedIn URL" htmlFor="linkedin">
-          <input
-            id="linkedin"
-            name="linkedin"
-            defaultValue={initialValues.social.linkedin ?? ""}
-            className={INPUT_CLASS}
-          />
-        </Field>
-        <Field label="Instagram URL" htmlFor="instagram">
-          <input
-            id="instagram"
-            name="instagram"
-            defaultValue={initialValues.social.instagram ?? ""}
-            className={INPUT_CLASS}
-          />
-        </Field>
-        <Field label="Facebook URL" htmlFor="facebook">
-          <input
-            id="facebook"
-            name="facebook"
-            defaultValue={initialValues.social.facebook ?? ""}
-            className={INPUT_CLASS}
-          />
-        </Field>
-      </div>
-      <Field label="Sectors served" hint="One sector per line (shown on Clients page)">
-        <textarea
-          value={sectorsText}
-          onChange={(e) => setSectorsText(e.target.value)}
-          rows={6}
-          className={INPUT_CLASS}
-        />
-      </Field>
-      {state?.error ? <p className="text-sm text-red-600">{state.error}</p> : null}
-      {state?.ok ? <p className="text-sm text-green-700">Saved.</p> : null}
-      <button
-        type="submit"
-        disabled={pending}
-        className="rounded-sm bg-brass-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brass-400 disabled:opacity-60"
+    <form action={formAction} className="grid gap-xl rounded-card border border-rule bg-paper-3 p-lg">
+      <FieldSet
+        legend="Contact"
+        description="Appears in the footer of every page and on the contact page."
+        className="border-t-0 pt-0"
       >
-        {pending ? "Saving…" : "Save settings"}
-      </button>
+        <div className="grid gap-lg sm:grid-cols-2">
+          <Field label="Phone (as displayed)" htmlFor="phone" required>
+            <input
+              id="phone"
+              name="phone"
+              required
+              defaultValue={initialValues.phone}
+              className={`${INPUT_SIZED} tnum`}
+            />
+          </Field>
+
+          <Field
+            label="Phone (dial value)"
+            htmlFor="phoneHref"
+            required
+            hint="Digits and country code only, no spaces — this is what a tap dials."
+          >
+            <input
+              id="phoneHref"
+              name="phoneHref"
+              required
+              defaultValue={initialValues.phoneHref}
+              className={`${INPUT_SIZED} tnum font-outlier`}
+            />
+          </Field>
+        </div>
+
+        <Field label="Email" htmlFor="email" required>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            required
+            defaultValue={initialValues.email}
+            className={INPUT_SIZED}
+          />
+        </Field>
+      </FieldSet>
+
+      <FieldSet legend="Office" description="Also used for the map on the contact page.">
+        <Field label="Address line 1" htmlFor="addressLine1" required>
+          <input
+            id="addressLine1"
+            name="addressLine1"
+            required
+            defaultValue={initialValues.addressLine1}
+            className={INPUT_SIZED}
+          />
+        </Field>
+
+        <Field label="Address line 2" htmlFor="addressLine2">
+          <input
+            id="addressLine2"
+            name="addressLine2"
+            defaultValue={initialValues.addressLine2 ?? ""}
+            className={INPUT_SIZED}
+          />
+        </Field>
+
+        <div className="grid gap-lg sm:grid-cols-3">
+          <Field label="City" htmlFor="city" required>
+            <input
+              id="city"
+              name="city"
+              required
+              defaultValue={initialValues.city}
+              className={INPUT_SIZED}
+            />
+          </Field>
+          <Field label="Postal code" htmlFor="postalCode" required>
+            <input
+              id="postalCode"
+              name="postalCode"
+              required
+              defaultValue={initialValues.postalCode}
+              className={`${INPUT_SIZED} tnum`}
+            />
+          </Field>
+          <Field label="Country" htmlFor="country" required>
+            <input
+              id="country"
+              name="country"
+              required
+              defaultValue={initialValues.country}
+              className={INPUT_SIZED}
+            />
+          </Field>
+        </div>
+      </FieldSet>
+
+      <FieldSet
+        legend="Opening hours"
+        description="One line per entry, with a | between the days and the times."
+      >
+        <Field label="Hours" htmlFor="hours">
+          <textarea
+            id="hours"
+            value={hoursText}
+            onChange={(event) => setHoursText(event.target.value)}
+            rows={3}
+            placeholder={"Monday – Friday|10:00 AM – 7:00 PM"}
+            className={`${INPUT_SIZED} resize-y font-outlier text-xs`}
+          />
+        </Field>
+
+        {parsedHours.length > 0 ? (
+          <div className="rounded-card border border-rule bg-paper-2 px-md py-sm">
+            <p className="font-outlier text-xs uppercase tracking-[0.12em] text-ink-3">
+              Reads as
+            </p>
+            <dl className="mt-2xs grid gap-3xs">
+              {parsedHours.map((hour, index) => (
+                <div key={index} className="flex flex-wrap justify-between gap-x-lg text-xs">
+                  <dt className="text-ink-2">{hour.days}</dt>
+                  <dd className="tnum text-ink">
+                    {hour.time || <span className="text-danger">missing time</span>}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        ) : null}
+      </FieldSet>
+
+      <FieldSet
+        legend="Social"
+        description="Full URLs. Leave a field empty to hide that link from the footer entirely."
+      >
+        <div className="grid gap-lg sm:grid-cols-3">
+          <Field label="LinkedIn" htmlFor="linkedin">
+            <input
+              id="linkedin"
+              name="linkedin"
+              type="url"
+              placeholder="https://"
+              defaultValue={initialValues.social.linkedin ?? ""}
+              className={INPUT_SIZED}
+            />
+          </Field>
+          <Field label="Instagram" htmlFor="instagram">
+            <input
+              id="instagram"
+              name="instagram"
+              type="url"
+              placeholder="https://"
+              defaultValue={initialValues.social.instagram ?? ""}
+              className={INPUT_SIZED}
+            />
+          </Field>
+          <Field label="Facebook" htmlFor="facebook">
+            <input
+              id="facebook"
+              name="facebook"
+              type="url"
+              placeholder="https://"
+              defaultValue={initialValues.social.facebook ?? ""}
+              className={INPUT_SIZED}
+            />
+          </Field>
+        </div>
+      </FieldSet>
+
+      <FieldSet
+        legend="Sectors served"
+        description="Listed on the public Clients page. One sector per line."
+      >
+        <Field label="Sectors" htmlFor="sectors">
+          <textarea
+            id="sectors"
+            value={sectorsText}
+            onChange={(event) => setSectorsText(event.target.value)}
+            rows={8}
+            className={`${INPUT_SIZED} resize-y`}
+          />
+        </Field>
+      </FieldSet>
+
+      <FormActions error={state?.error}>
+        <Button type="submit" state={pending ? "loading" : state?.ok ? "success" : "idle"}>
+          {state?.ok && !pending ? "Saved" : "Save settings"}
+        </Button>
+        {state?.ok && !pending ? (
+          <span
+            className="flex items-center gap-2xs text-xs text-success"
+            role="status"
+            aria-live="polite"
+          >
+            <Icon name="check" size={14} />
+            Live across the site.
+          </span>
+        ) : null}
+      </FormActions>
     </form>
   );
 }

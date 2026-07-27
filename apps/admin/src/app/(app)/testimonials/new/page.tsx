@@ -1,10 +1,16 @@
+import { PageHeader } from "@/components/admin/PageHeader";
 import { TestimonialForm } from "@/components/admin/TestimonialForm";
 
 export default function NewTestimonialPage() {
   return (
-    <div>
-      <h1 className="font-serif text-2xl text-navy-950">Add testimonial</h1>
+    <>
+      <PageHeader
+        title="Add testimonial"
+        description="Add a client quote for the public Testimonials page."
+        backHref="/testimonials"
+        backLabel="Back to Testimonials"
+      />
       <TestimonialForm submitLabel="Create testimonial" />
-    </div>
+    </>
   );
 }

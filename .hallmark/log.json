@@ -1,0 +1,16 @@
+[
+  {
+    "date": "2026-07-26",
+    "scope": "app",
+    "genre": "editorial",
+    "macrostructure": "Specimen (marketing) / Index-First (browse) / Long Document (content) / Photographic (gallery) / Workbench (admin)",
+    "theme": "custom",
+    "theme_axes": "light / high-contrast-serif / chromatic-teal",
+    "vibe": "editorial authority, printed by the firm",
+    "nav": "N6 newspaper masthead (web) / N3 side-rail (admin)",
+    "footer": "Ft4 dense colophon, serif variant (web)",
+    "enrichment": "Tier-A CSS 3D logo mark + Tier-B hand-built SVG fallbacks",
+    "design_system": "design.md",
+    "brief": "Indo Legal Services — full redesign of public bilingual site + admin CMS"
+  }
+]

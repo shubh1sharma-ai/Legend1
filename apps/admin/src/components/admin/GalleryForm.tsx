@@ -1,10 +1,9 @@
 "use client";
 
-import { useActionState } from "react";
-import Image from "next/image";
-import { useRouter } from "next/navigation";
-import { apiFetch, mediaUrl } from "@/lib/api";
-import { Field, INPUT_CLASS } from "./formStyles";
+import { ImageField } from "@/components/admin/ImageField";
+import { Button, ButtonLink } from "@/components/ui/Button";
+import { Field, FieldSet, FormActions, INPUT_SIZED } from "@/components/ui/Field";
+import { useAdminForm } from "@/lib/useAdminForm";
 
 export type GalleryValues = {
   id?: string;
@@ -14,8 +13,6 @@ export type GalleryValues = {
   displayOrder: number;
 };
 
-type FormState = { error?: string } | undefined;
-
 export function GalleryForm({
   initialValues,
   submitLabel,
@@ -23,85 +20,76 @@ export function GalleryForm({
   initialValues?: GalleryValues;
   submitLabel: string;
 }) {
-  const router = useRouter();
-  const [state, formAction, pending] = useActionState(
-    async (_prev: FormState, formData: FormData): Promise<FormState> => {
-      try {
-        const path = initialValues?.id
-          ? `/api/admin/gallery/${initialValues.id}`
-          : "/api/admin/gallery";
-        await apiFetch(path, {
-          method: initialValues?.id ? "PUT" : "POST",
-          body: formData,
-        });
-        router.push("/gallery");
-        router.refresh();
-        return undefined;
-      } catch (err) {
-        return { error: err instanceof Error ? err.message : "Save failed" };
-      }
-    },
-    undefined
-  );
-
-  const preview = mediaUrl(initialValues?.imageUrl);
+  const { action, error, buttonState, pending, cancelHref } = useAdminForm({
+    resource: "gallery",
+    id: initialValues?.id,
+    asFormData: true,
+  });
 
   return (
-    <form action={formAction} className="mt-8 max-w-2xl space-y-6">
-      <div className="grid gap-6 sm:grid-cols-2">
+    <form action={action} className="grid gap-xl rounded-card border border-rule bg-paper-3 p-lg">
+      <FieldSet
+        legend="Image"
+        description="The public gallery lays images out in a mosaic, so landscape and portrait both work — the mix is what gives the page its rhythm."
+        className="border-t-0 pt-0"
+      >
+        <ImageField
+          name="image"
+          currentUrl={initialValues?.imageUrl}
+          required={!initialValues}
+          aspect="4 / 3"
+          previewWidth="w-48"
+        />
+      </FieldSet>
+
+      <FieldSet
+        legend="Details"
+        description="The caption doubles as the image's alt text, so describe what is in the photograph rather than titling it."
+      >
         <Field label="Caption" htmlFor="caption">
           <input
             id="caption"
             name="caption"
             defaultValue={initialValues?.caption ?? ""}
-            className={INPUT_CLASS}
+            className={INPUT_SIZED}
           />
         </Field>
-        <Field label="Category" htmlFor="category" hint="e.g. Office, Team, Events">
-          <input
-            id="category"
-            name="category"
-            defaultValue={initialValues?.category ?? ""}
-            className={INPUT_CLASS}
-          />
-        </Field>
-      </div>
-      <Field label="Display order" htmlFor="displayOrder">
-        <input
-          id="displayOrder"
-          name="displayOrder"
-          type="number"
-          defaultValue={initialValues?.displayOrder ?? 0}
-          className={INPUT_CLASS}
-        />
-      </Field>
-      {preview ? (
-        <div className="relative aspect-[4/3] max-w-sm overflow-hidden rounded-sm border border-line">
-          <Image src={preview} alt="" fill className="object-cover" unoptimized />
+
+        <div className="grid gap-lg sm:grid-cols-2">
+          <Field label="Category" htmlFor="category" hint="e.g. Office, Team, Events.">
+            <input
+              id="category"
+              name="category"
+              defaultValue={initialValues?.category ?? ""}
+              className={INPUT_SIZED}
+            />
+          </Field>
+
+          <Field label="Display order" htmlFor="displayOrder" hint="Lower numbers first.">
+            <input
+              id="displayOrder"
+              name="displayOrder"
+              type="number"
+              defaultValue={initialValues?.displayOrder ?? 0}
+              className={INPUT_SIZED}
+            />
+          </Field>
         </div>
-      ) : null}
-      <Field
-        label={initialValues ? "Replace image" : "Image"}
-        htmlFor="image"
-        hint={initialValues ? "Leave empty to keep the current image." : undefined}
-      >
-        <input
-          id="image"
-          name="image"
-          type="file"
-          accept="image/*"
-          required={!initialValues}
-          className={INPUT_CLASS}
-        />
-      </Field>
-      {state?.error ? <p className="text-sm text-red-600">{state.error}</p> : null}
-      <button
-        type="submit"
-        disabled={pending}
-        className="rounded-sm bg-brass-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brass-400 disabled:opacity-60"
-      >
-        {pending ? "Saving…" : submitLabel}
-      </button>
+      </FieldSet>
+
+      <FormActions error={error}>
+        <Button type="submit" state={buttonState}>
+          {submitLabel}
+        </Button>
+        <ButtonLink href={cancelHref} variant="secondary">
+          Cancel
+        </ButtonLink>
+        {pending ? (
+          <span className="text-xs text-ink-3" aria-live="polite">
+            Saving…
+          </span>
+        ) : null}
+      </FormActions>
     </form>
   );
 }

@@ -1,55 +1,106 @@
-import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { isLocale, type Locale } from "@/lib/i18n/config";
-import { Container } from "@/components/ui/Container";
-import { Section, SectionHeading } from "@/components/ui/Section";
+import { notFound } from "next/navigation";
+import { PageHeader } from "@/components/layout/PageHeader";
 import { PersonCard } from "@/components/PersonCard";
+import { Container } from "@/components/ui/Container";
+import { Rule } from "@/components/ui/Rule";
+import { Section } from "@/components/ui/Section";
 import { getPeople, personGroups } from "@/lib/data/people";
+import { isLocale, type Locale } from "@/lib/i18n/config";
+import { getDictionary } from "@/lib/i18n/get-dictionary";
+import { buildPageMetadata } from "@/lib/seo/metadata";
 
-// This page is backed by the admin-managed database (see docs/PHASE_2_ADMIN.md)
-// rather than static data, so edits in /admin show up without a rebuild.
+// Backed by the admin-managed database (docs/PHASE_2_ADMIN.md) rather than
+// static data, so edits in /admin show up without a rebuild.
 export const revalidate = 60;
 
-export const metadata: Metadata = {
-  title: "Our People",
-  description:
-    "Meet the partners, advisors, and associates of Indo Legal Services.",
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}): Promise<Metadata> {
+  const { lang: raw } = await params;
+  if (!isLocale(raw)) return {};
+  const dict = await getDictionary(raw);
+  return buildPageMetadata({
+    lang: raw,
+    path: "/people",
+    title: dict.people.title,
+    description: dict.people.metaDescription,
+  });
+}
 
-export default async function PeoplePage({ params }: { params: Promise<{ lang: string }> }) {
+/**
+ * Macrostructure: 13 · Index-First (browse family).
+ *
+ * Grouped index rather than one long grid — Leadership, Advisory Board, Team —
+ * with the group name as a ruled heading. Portraits are the exception to this
+ * family's no-image rule: a firm's people page without faces is a directory,
+ * not an introduction.
+ */
+export default async function PeoplePage({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}) {
   const { lang: raw } = await params;
   if (!isLocale(raw)) notFound();
   const lang = raw as Locale;
-  const people = await getPeople();
+  const [people, dict] = await Promise.all([getPeople(), getDictionary(lang)]);
+
+  const populated = personGroups
+    .map((group) => ({ group, members: people.filter((p) => p.group === group) }))
+    .filter((entry) => entry.members.length > 0);
 
   return (
     <>
-      <section className="bg-navy-950 text-white">
-        <Container className="py-20 md:py-28">
-          <p className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.2em] text-brass-300">
-            <span className="h-px w-8 bg-brass-300" aria-hidden="true" />
-            Our People
-          </p>
-          <h1 className="mt-6 max-w-2xl text-balance font-serif text-4xl leading-tight md:text-5xl">
-            The team behind every matter
-          </h1>
-        </Container>
-      </section>
+      <PageHeader
+        eyebrow={dict.people.eyebrow}
+        title={dict.people.headline}
+        lede={dict.people.lead}
+      />
 
-      {personGroups.map((group) => {
-        const groupPeople = people.filter((p) => p.group === group);
-        if (!groupPeople.length) return null;
-        return (
-          <Section key={group}>
-            <SectionHeading title={group} />
-            <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {groupPeople.map((person) => (
-                <PersonCard key={person.slug} person={person} lang={lang} />
-              ))}
-            </div>
+      {populated.length === 0 ? (
+        <Section>
+          <Container>
+            <p className="max-w-[52ch] text-md text-ink-3">{dict.people.empty}</p>
+          </Container>
+        </Section>
+      ) : (
+        populated.map(({ group, members }, groupIndex) => (
+          <Section
+            key={group}
+            pad={groupIndex === 0 ? "default" : "tight"}
+            tone={groupIndex % 2 === 1 ? "paper-2" : "paper"}
+          >
+            <Container>
+              <div className="flex items-baseline justify-between gap-md">
+                <h2 className="text-xl leading-tight opsz-display-s md:text-2xl">
+                  {dict.people.groups[group] ?? group}
+                </h2>
+                <span className="tnum font-outlier text-xs text-ink-3">
+                  {String(members.length).padStart(2, "0")}
+                </span>
+              </div>
+              <div className="mt-md">
+                <Rule tone="strong" />
+              </div>
+
+              <div className="mt-xl grid gap-xl sm:grid-cols-2 lg:grid-cols-3 lg:gap-2xl">
+                {members.map((person, position) => (
+                  <PersonCard
+                    key={person.slug}
+                    person={person}
+                    lang={lang}
+                    index={position % 3}
+                    viewProfile={dict.common.viewProfile}
+                  />
+                ))}
+              </div>
+            </Container>
           </Section>
-        );
-      })}
+        ))
+      )}
     </>
   );
 }

@@ -1,22 +1,19 @@
 "use client";
 
-import { useActionState } from "react";
-import Image from "next/image";
-import { useRouter } from "next/navigation";
-import { apiFetch, mediaUrl } from "@/lib/api";
-import { Field, INPUT_CLASS } from "./formStyles";
+import { ImageField } from "@/components/admin/ImageField";
+import { Button, ButtonLink } from "@/components/ui/Button";
+import { Field, FieldSet, FormActions, INPUT_SIZED } from "@/components/ui/Field";
+import { useAdminForm } from "@/lib/useAdminForm";
 
 export type ClientValues = {
   id?: string;
   name: string;
-  logoUrl: string;
-  websiteUrl: string | null;
   sector: string | null;
   description: string | null;
-  displayOrder: number;
+  websiteUrl?: string | null;
+  logoUrl?: string | null;
+  displayOrder?: number;
 };
-
-type FormState = { error?: string } | undefined;
 
 export function ClientForm({
   initialValues,
@@ -25,93 +22,101 @@ export function ClientForm({
   initialValues?: ClientValues;
   submitLabel: string;
 }) {
-  const router = useRouter();
-  const [state, formAction, pending] = useActionState(
-    async (_prev: FormState, formData: FormData): Promise<FormState> => {
-      try {
-        const path = initialValues?.id
-          ? `/api/admin/clients/${initialValues.id}`
-          : "/api/admin/clients";
-        await apiFetch(path, {
-          method: initialValues?.id ? "PUT" : "POST",
-          body: formData,
-        });
-        router.push("/clients");
-        router.refresh();
-        return undefined;
-      } catch (err) {
-        return { error: err instanceof Error ? err.message : "Save failed" };
-      }
-    },
-    undefined
-  );
-
-  const logo = mediaUrl(initialValues?.logoUrl);
+  const { action, error, buttonState, pending, cancelHref } = useAdminForm({
+    resource: "clients",
+    id: initialValues?.id,
+    asFormData: true,
+  });
 
   return (
-    <form action={formAction} className="mt-8 max-w-2xl space-y-6">
-      <Field label="Client name" htmlFor="name">
-        <input id="name" name="name" required defaultValue={initialValues?.name} className={INPUT_CLASS} />
-      </Field>
-      <div className="grid gap-6 sm:grid-cols-2">
-        <Field label="Sector" htmlFor="sector">
-          <input id="sector" name="sector" defaultValue={initialValues?.sector ?? ""} className={INPUT_CLASS} />
-        </Field>
-        <Field label="Website URL" htmlFor="websiteUrl">
+    <form action={action} className="grid gap-xl rounded-card border border-rule bg-paper-3 p-lg">
+      <FieldSet
+        legend="Client"
+        description="Only list clients you have permission to name publicly."
+        className="border-t-0 pt-0"
+      >
+        <Field label="Name" htmlFor="name" required>
           <input
-            id="websiteUrl"
-            name="websiteUrl"
-            defaultValue={initialValues?.websiteUrl ?? ""}
-            className={INPUT_CLASS}
+            id="name"
+            name="name"
+            required
+            defaultValue={initialValues?.name}
+            className={INPUT_SIZED}
           />
         </Field>
-      </div>
-      <Field label="Description (optional)" htmlFor="description">
-        <textarea
-          id="description"
-          name="description"
-          rows={3}
-          defaultValue={initialValues?.description ?? ""}
-          className={INPUT_CLASS}
-        />
-      </Field>
-      <Field label="Display order" htmlFor="displayOrder">
-        <input
-          id="displayOrder"
-          name="displayOrder"
-          type="number"
-          defaultValue={initialValues?.displayOrder ?? 0}
-          className={INPUT_CLASS}
-        />
-      </Field>
-      {logo ? (
-        <div>
-          <p className="mb-2 text-sm font-medium text-navy-950">Current logo</p>
-          <Image src={logo} alt="" width={160} height={80} className="h-16 w-auto object-contain" unoptimized />
+
+        <div className="grid gap-lg sm:grid-cols-2">
+          <Field label="Sector" htmlFor="sector" hint="e.g. Financial Services.">
+            <input
+              id="sector"
+              name="sector"
+              defaultValue={initialValues?.sector ?? ""}
+              className={INPUT_SIZED}
+            />
+          </Field>
+
+          <Field label="Website" htmlFor="websiteUrl" hint="Include https://">
+            <input
+              id="websiteUrl"
+              name="websiteUrl"
+              type="url"
+              placeholder="https://"
+              defaultValue={initialValues?.websiteUrl ?? ""}
+              className={INPUT_SIZED}
+            />
+          </Field>
         </div>
-      ) : null}
-      <Field
-        label={initialValues ? "Replace logo" : "Logo"}
-        htmlFor="logo"
-        hint={initialValues ? "Leave empty to keep the current logo." : "Required for new clients."}
+
+        <Field label="Description" htmlFor="description">
+          <textarea
+            id="description"
+            name="description"
+            rows={3}
+            defaultValue={initialValues?.description ?? ""}
+            className={`${INPUT_SIZED} resize-y`}
+          />
+        </Field>
+
+        <Field
+          label="Display order"
+          htmlFor="displayOrder"
+          hint="Lower numbers appear first in the logo wall."
+        >
+          <input
+            id="displayOrder"
+            name="displayOrder"
+            type="number"
+            defaultValue={initialValues?.displayOrder ?? 0}
+            className={INPUT_SIZED}
+          />
+        </Field>
+      </FieldSet>
+
+      <FieldSet
+        legend="Logo"
+        description="Shown monochrome until hover, so a transparent PNG or SVG reads best. Without a logo the client's name is set in the display face instead."
       >
-        <input
-          id="logo"
+        <ImageField
           name="logo"
-          type="file"
-          accept="image/*"
-          required={!initialValues}
-          className={INPUT_CLASS}
+          currentUrl={initialValues?.logoUrl}
+          aspect="16 / 9"
+          previewWidth="w-40"
         />
-      </Field>
-      {state?.error ? <p className="text-sm text-red-600">{state.error}</p> : null}
-      <button
-        type="submit"
-        disabled={pending}
-        className="rounded-sm bg-brass-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brass-400 disabled:opacity-60"
-      >
-        {pending ? "Saving…" : submitLabel}
-      </button>
+      </FieldSet>
+
+      <FormActions error={error}>
+        <Button type="submit" state={buttonState}>
+          {submitLabel}
+        </Button>
+        <ButtonLink href={cancelHref} variant="secondary">
+          Cancel
+        </ButtonLink>
+        {pending ? (
+          <span className="text-xs text-ink-3" aria-live="polite">
+            Saving…
+          </span>
+        ) : null}
+      </FormActions>
     </form>
   );
 }

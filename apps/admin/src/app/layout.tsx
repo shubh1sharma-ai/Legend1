@@ -1,11 +1,32 @@
 import type { Metadata } from "next";
-import { Inter, Source_Serif_4 } from "next/font/google";
+import { Fraunces, IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
-const sourceSerif = Source_Serif_4({
-  variable: "--font-source-serif",
+/**
+ * Same three faces as the public site so the two read as one product.
+ *
+ * No Devanagari here: the admin is English-only, and loading a script the UI
+ * never renders would be dead weight on every page load.
+ */
+const fraunces = Fraunces({
+  variable: "--font-fraunces",
   subsets: ["latin"],
+  axes: ["opsz"],
+  display: "swap",
+});
+
+const plexSans = IBM_Plex_Sans({
+  variable: "--font-plex-sans",
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  display: "swap",
+});
+
+const plexMono = IBM_Plex_Mono({
+  variable: "--font-plex-mono",
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -13,6 +34,8 @@ export const metadata: Metadata = {
     default: "ILS Admin",
     template: "%s | ILS Admin",
   },
+  // The admin must never be indexed, whatever the deploy config says.
+  robots: { index: false, follow: false },
 };
 
 export default function RootLayout({
@@ -23,9 +46,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${sourceSerif.variable} h-full antialiased`}
+      className={`${fraunces.variable} ${plexSans.variable} ${plexMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full bg-paper text-ink">{children}</body>
+      <body className="min-h-full bg-paper-2 text-ink-2">{children}</body>
     </html>
   );
 }

@@ -1,17 +1,22 @@
 import type { Metadata } from "next";
-import { isLocale, type Locale } from "@/lib/i18n/config";
-import { localePath } from "@/lib/i18n/path";
 import Image from "next/image";
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import { MonogramTile } from "@/components/media/Placeholders";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { TextAction } from "@/components/ui/Action";
 import { Container } from "@/components/ui/Container";
 import { Section } from "@/components/ui/Section";
+import { SideNote, SideNoteLink, SideNoteList } from "@/components/ui/SideNote";
 import { getPerson } from "@/lib/data/people";
-import { site } from "@/lib/data/site";
+import { getSite } from "@/lib/data/site";
+import { isLocale, type Locale } from "@/lib/i18n/config";
+import { getDictionary } from "@/lib/i18n/get-dictionary";
+import { localePath } from "@/lib/i18n/path";
+import { shouldUnoptimizeImage } from "@/lib/media";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 
-// Admin-managed content — rendered per-request rather than pre-built, so
-// profile edits show up immediately without a redeploy.
+// Admin-managed content — rendered per-request so profile edits appear
+// immediately without a redeploy.
 export const revalidate = 60;
 
 export async function generateMetadata({
@@ -32,15 +37,14 @@ export async function generateMetadata({
   });
 }
 
-function initials(name: string) {
-  return name
-    .split(" ")
-    .map((part) => part[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
-}
-
+/**
+ * Macrostructure: 02 · Long Document (content family).
+ *
+ * The portrait sits in the body column rather than in a hero band — a profile is
+ * a document about a person, and the photograph is a figure inside it. That also
+ * means the page reads correctly when there is no photograph at all, which is
+ * the common case until headshots are uploaded.
+ */
 export default async function PersonPage({
   params,
 }: {
@@ -49,81 +53,90 @@ export default async function PersonPage({
   const { lang: raw, slug } = await params;
   if (!isLocale(raw)) notFound();
   const lang = raw as Locale;
-  const person = await getPerson(slug);
+
+  const [person, site, dict] = await Promise.all([
+    getPerson(slug),
+    getSite(),
+    getDictionary(lang),
+  ]);
   if (!person) notFound();
 
   return (
     <>
-      <section className="bg-navy-950 text-white">
-        <Container className="py-20 md:py-28">
-          <div className="flex flex-col items-start gap-8 md:flex-row md:items-center">
-            {person.photoUrl ? (
-              <Image
-                src={person.photoUrl}
-                alt={person.name}
-                width={96}
-                height={96}
-                className="h-24 w-24 flex-shrink-0 rounded-full object-cover"
-              />
-            ) : (
-              <div className="flex h-24 w-24 flex-shrink-0 items-center justify-center rounded-full bg-white/10 font-serif text-3xl text-white">
-                {initials(person.name)}
-              </div>
-            )}
-            <div>
-              <p className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.2em] text-brass-300">
-                <span className="h-px w-8 bg-brass-300" aria-hidden="true" />
-                {person.group}
-              </p>
-              <h1 className="mt-4 font-serif text-4xl leading-tight md:text-5xl">
-                {person.name}
-              </h1>
-              <p className="mt-2 text-lg text-white/70">{person.title}</p>
-            </div>
-          </div>
-        </Container>
-      </section>
+      <PageHeader
+        size="compact"
+        eyebrow={dict.people.groups[person.group] ?? person.group}
+        title={person.name}
+        meta={<span className="text-md text-ink-2">{person.title}</span>}
+        aside={
+          <TextAction href={localePath(lang, "/people")}>
+            {dict.common.backTo.replace("{section}", dict.nav.people)}
+          </TextAction>
+        }
+      />
 
       <Section>
-        <div className="grid gap-16 lg:grid-cols-[1.3fr_0.7fr] lg:gap-24">
-          <div className="space-y-5 text-base leading-relaxed text-ink/70">
-            {person.bio.map((paragraph, index) => (
-              <p key={index}>{paragraph}</p>
-            ))}
-          </div>
+        <Container>
+          <div className="grid gap-2xl lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] lg:gap-4xl">
+            <div>
+              <figure className="mb-2xl max-w-[22rem]">
+                <div className="relative aspect-[3/4] w-full overflow-hidden bg-paper-2">
+                  {person.photoUrl ? (
+                    <Image
+                      src={person.photoUrl}
+                      alt={person.name}
+                      fill
+                      priority
+                      unoptimized={shouldUnoptimizeImage(person.photoUrl)}
+                      sizes="(min-width: 640px) 22rem, 90vw"
+                      className="object-cover"
+                    />
+                  ) : (
+                    <MonogramTile
+                      name={person.name}
+                      seed={person.slug}
+                      className="h-full w-full"
+                    />
+                  )}
+                </div>
+              </figure>
 
-          <div className="space-y-8">
-            {person.credentials?.length ? (
-              <div className="rounded-sm border border-line bg-white p-7">
-                <h2 className="font-serif text-lg text-navy-950">
-                  Credentials
-                </h2>
-                <ul className="mt-4 space-y-2 text-sm text-ink/70">
-                  {person.credentials.map((credential) => (
-                    <li key={credential}>{credential}</li>
-                  ))}
-                </ul>
+              <div className="prose-doc">
+                {person.bio.map((paragraph, index) => (
+                  <p key={index}>{paragraph}</p>
+                ))}
               </div>
-            ) : null}
-
-            <div className="rounded-sm border border-line bg-white p-7">
-              <h2 className="font-serif text-lg text-navy-950">Contact</h2>
-              <p className="mt-4 text-sm text-ink/70">{site.address.city}, India</p>
-              <a
-                href={`mailto:${site.email}`}
-                className="mt-3 block text-sm font-semibold text-navy-950 hover:text-brass-500"
-              >
-                {site.email}
-              </a>
-              <Link
-                href={localePath(lang, "/contact")}
-                className="mt-2 block text-sm font-semibold text-navy-950 hover:text-brass-500"
-              >
-                Get in touch →
-              </Link>
             </div>
+
+            <aside className="grid gap-xl self-start lg:sticky lg:top-[6rem]">
+              {person.credentials?.length ? (
+                <SideNote title={dict.people.credentials}>
+                  <SideNoteList items={person.credentials} />
+                </SideNote>
+              ) : null}
+
+              <SideNote title={dict.people.contact}>
+                <p className="mb-md">
+                  {site.address.city}, {site.address.country}
+                </p>
+                <div className="grid justify-items-start gap-sm">
+                  <SideNoteLink href={`mailto:${site.email}`} icon="mail">
+                    {site.email}
+                  </SideNoteLink>
+                  <SideNoteLink href={`tel:${site.phoneHref}`} icon="phone">
+                    <span className="tnum">{site.phone}</span>
+                  </SideNoteLink>
+                </div>
+              </SideNote>
+
+              <div>
+                <TextAction href={localePath(lang, "/contact")}>
+                  {dict.common.getInTouch}
+                </TextAction>
+              </div>
+            </aside>
           </div>
-        </div>
+        </Container>
       </Section>
     </>
   );
