@@ -12,7 +12,7 @@ import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { shouldUnoptimizeImage } from "@/lib/media";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 
-export const revalidate = 60;
+export const revalidate = process.env.NODE_ENV === "development" ? 0 : 60;
 
 export async function generateMetadata({
   params,

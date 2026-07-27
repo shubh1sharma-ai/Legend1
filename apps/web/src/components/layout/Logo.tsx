@@ -39,7 +39,7 @@ export function Logo({
       />
       {showWordmark ? (
         <span
-          className={`font-display font-medium leading-none tracking-[-0.02em] text-xl md:text-2xl ${
+          className={`font-display font-medium leading-none tracking-[-0.02em] text-lg sm:text-xl md:text-2xl ${
             inverted ? "text-on-ground" : "text-ink"
           }`}
         >

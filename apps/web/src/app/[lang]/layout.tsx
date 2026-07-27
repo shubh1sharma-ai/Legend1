@@ -67,6 +67,7 @@ export default async function LangLayout({
         phoneHref={site.phoneHref}
         city={site.address.city}
         nav={getPrimaryNav(lang, dict)}
+        allNav={getFooterNav(lang, dict)}
         wordmark={dict.meta.siteName}
         practiceAreas={areas.map((area) => ({
           slug: area.slug,

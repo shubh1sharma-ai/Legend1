@@ -31,6 +31,7 @@ export function Header({
   phoneHref,
   city,
   nav,
+  allNav,
   labels,
   wordmark,
   practiceAreas,
@@ -40,6 +41,7 @@ export function Header({
   phoneHref: string;
   city: string;
   nav: NavItem[];
+  allNav?: NavItem[];
   labels: {
     getInTouch: string;
     english: string;
@@ -62,13 +64,10 @@ export function Header({
   const panelId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const drawerLinks = allNav || nav;
 
   // Any navigation closes both surfaces — without this the disclosure panel
   // survives a client-side route change and hangs over the new page.
-  //
-  // Adjusted during render rather than in an effect: React re-runs this
-  // component immediately with the corrected state and never commits the stale
-  // open menu to the DOM, so there is no flash and no cascading render.
   const [renderedPath, setRenderedPath] = useState(pathname);
   if (pathname !== renderedPath) {
     setRenderedPath(pathname);
@@ -112,9 +111,9 @@ export function Header({
   const disputes = practiceAreas.filter((a) => a.category === "Disputes & Regulatory");
 
   const navLinkClass = (active: boolean) =>
-    `relative whitespace-nowrap py-xs text-sm transition-colors duration-[120ms] ease-out ` +
+    `relative whitespace-nowrap py-xs text-xs md:text-sm transition-colors duration-[120ms] ease-out ` +
     `focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus ` +
-    (active ? "text-ink" : "text-ink-2 hover:text-ink");
+    (active ? "text-ink font-medium" : "text-ink-2 hover:text-ink");
 
   return (
     <header className="sticky top-0 z-sticky bg-paper/95 backdrop-blur-md border-b border-rule shadow-subtle transition-all duration-200">
@@ -142,12 +141,12 @@ export function Header({
       </div>
 
       {/* ── Main Navigation Bar ──────────────────────────────────────── */}
-      <Container className="flex h-16 items-center justify-between gap-xl py-xs">
+      <Container className="flex h-16 items-center justify-between gap-md lg:gap-xl py-xs">
         {/* Left: Inline Brand Logo */}
         <Logo lang={lang} wordmark={wordmark} size="default" />
 
-        {/* Center: Nav links (Desktop) */}
-        <nav className="hidden items-center gap-lg lg:flex">
+        {/* Center: Nav links */}
+        <nav className="hidden items-center gap-sm md:gap-md lg:gap-lg md:flex">
           {nav.map((item) => {
             const isPractice = stripLocale(item.href) === "/practice-areas";
             if (!isPractice) {
@@ -187,7 +186,7 @@ export function Header({
         </nav>
 
         {/* Right: CTA Button & Mobile Trigger */}
-        <div className="flex items-center gap-md">
+        <div className="flex items-center gap-sm md:gap-md">
           <Link
             href={localePath(lang, "/contact")}
             className="hidden items-center gap-xs rounded-card bg-accent px-md py-xs text-xs font-medium text-accent-ink shadow-sm transition-all duration-200 hover:bg-accent-deep hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus sm:inline-flex"
@@ -196,13 +195,13 @@ export function Header({
             <Icon name="arrow-right" size={14} />
           </Link>
 
-          {/* Mobile menu trigger */}
+          {/* Mobile / Tablet menu trigger */}
           <button
             type="button"
             onClick={() => setMobileOpen((open) => !open)}
             aria-expanded={mobileOpen}
             aria-controls="site-menu"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-card text-ink transition-colors hover:bg-paper-2 focus-visible:outline-2 focus-visible:outline-focus lg:hidden"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-card text-ink transition-colors hover:bg-paper-2 focus-visible:outline-2 focus-visible:outline-focus md:hidden"
           >
             <Icon name={mobileOpen ? "close" : "menu"} size={20} />
             <span className="sr-only">
@@ -241,11 +240,11 @@ export function Header({
       <div
         id="site-menu"
         hidden={!mobileOpen}
-        className="border-t border-rule bg-paper-3 lg:hidden"
+        className="border-t border-rule bg-paper-3 md:hidden"
       >
         <Container className="py-md">
           <ul>
-            {nav.map((item) => (
+            {drawerLinks.map((item) => (
               <li key={item.href} className="border-b border-rule last:border-b-0">
                 <Link
                   href={item.href}
