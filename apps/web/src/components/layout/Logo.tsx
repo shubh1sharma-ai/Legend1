@@ -21,34 +21,27 @@ export function Logo({
   showWordmark?: boolean;
   lang?: Locale;
   wordmark?: string;
-  /** `mast` is the centred masthead treatment; `default` is the compact bar. */
   size?: "default" | "mast";
 }) {
-  const mast = size === "mast";
-
   return (
     <Link
       href={localePath(lang)}
       aria-label={`${wordmark} — home`}
-      className={`group inline-flex items-center rounded-[1px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus ${
-        mast ? "flex-col gap-sm text-center" : "gap-sm"
-      }`}
+      className="group inline-flex items-center gap-sm md:gap-md rounded-[1px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
     >
       <Image
         src={inverted ? "/logo-on-dark.png" : "/logo.png"}
         alt=""
-        width={48}
-        height={51}
+        width={40}
+        height={43}
         priority
-        className={mast ? "h-11 w-auto md:h-14" : "h-9 w-auto md:h-10"}
+        className="h-8 w-auto md:h-9 transition-transform duration-200 group-hover:scale-[1.03]"
       />
       {showWordmark ? (
         <span
-          className={`font-display font-medium leading-none tracking-[-0.02em] ${
-            mast
-              ? "opsz-display text-2xl md:text-3xl"
-              : "opsz-display-s hidden text-lg sm:inline"
-          } ${inverted ? "text-on-ground" : "text-ink"}`}
+          className={`font-display font-medium leading-none tracking-[-0.02em] text-xl md:text-2xl ${
+            inverted ? "text-on-ground" : "text-ink"
+          }`}
         >
           {wordmark}
         </span>

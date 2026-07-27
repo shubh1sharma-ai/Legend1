@@ -87,28 +87,39 @@ export function HeroMark({ className = "" }: { className?: string }) {
           </svg>
         </div>
 
-        {/* charcoal slabs */}
+        {/* charcoal slabs — letter 'i' */}
         <div className="mark-drift__plane" style={{ "--z": "-24px" } as React.CSSProperties}>
           <svg viewBox="0 0 200 200" className="h-full w-full">
-            <rect x="26" y="30" width="34" height="30" fill="var(--color-ink)" />
-            <rect x="26" y="70" width="34" height="100" fill="var(--color-ink)" />
+            {/* i dot */}
+            <rect x="16" y="10" width="34" height="24" fill="var(--color-ink)" />
+            {/* i stem */}
+            <rect x="16" y="42" width="34" height="102" fill="var(--color-ink)" />
           </svg>
         </div>
 
-        {/* sage — the logo's third tone, the one the old site never used */}
+        {/* sage — letter 'L' */}
         <div className="mark-drift__plane" style={{ "--z": "8px" } as React.CSSProperties}>
           <svg viewBox="0 0 200 200" className="h-full w-full">
-            <rect x="70" y="30" width="36" height="140" fill="var(--color-sage)" />
-            <rect x="106" y="130" width="46" height="40" fill="var(--color-sage)" />
+            {/* L vertical stem */}
+            <rect x="58" y="10" width="34" height="134" fill="var(--color-sage)" />
+            {/* L horizontal foot */}
+            <rect x="58" y="114" width="92" height="30" fill="var(--color-sage)" />
           </svg>
         </div>
 
-        {/* teal — the landmark, and the only saturated plane */}
+        {/* teal — letter 'S' */}
         <div className="mark-drift__plane" style={{ "--z": "42px" } as React.CSSProperties}>
           <svg viewBox="0 0 200 200" className="h-full w-full">
-            <rect x="116" y="30" width="58" height="34" fill="var(--color-accent)" />
-            <rect x="140" y="64" width="34" height="52" fill="var(--color-accent)" />
-            <rect x="116" y="116" width="58" height="14" fill="var(--color-sage)" />
+            {/* S top horizontal bar */}
+            <rect x="100" y="10" width="84" height="30" fill="var(--color-accent)" />
+            {/* S left upper vertical drop */}
+            <rect x="100" y="40" width="34" height="60" fill="var(--color-accent)" />
+            {/* S middle horizontal bar */}
+            <rect x="100" y="70" width="84" height="30" fill="var(--color-accent)" />
+            {/* S right lower vertical drop */}
+            <rect x="150" y="100" width="34" height="44" fill="var(--color-accent)" />
+            {/* S bottom horizontal base bar */}
+            <rect x="10" y="148" width="174" height="36" fill="var(--color-accent)" />
           </svg>
         </div>
 
@@ -117,9 +128,9 @@ export function HeroMark({ className = "" }: { className?: string }) {
           <svg viewBox="0 0 200 200" className="h-full w-full">
             <line
               x1="10"
-              y1="182"
+              y1="192"
               x2="190"
-              y2="182"
+              y2="192"
               stroke="var(--color-accent)"
               strokeWidth="1"
             />

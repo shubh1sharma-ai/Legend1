@@ -118,6 +118,7 @@ function ClientCell({ client, index }: { client: Client; index: number }) {
             alt={client.name}
             width={160}
             height={64}
+            style={{ width: "auto", height: "auto" }}
             unoptimized={shouldUnoptimizeImage(src)}
             // Monochrome until hover: a wall of full-colour logos fights the
             // page's single-accent discipline.

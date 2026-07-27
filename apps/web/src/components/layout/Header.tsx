@@ -117,58 +117,46 @@ export function Header({
     (active ? "text-ink" : "text-ink-2 hover:text-ink");
 
   return (
-    <header className="relative bg-paper">
-      {/* ── Issue line ─────────────────────────────────────────────────── */}
-      <div className="border-b border-rule">
-        <Container className="flex h-9 items-center justify-between gap-md">
-          <p className="hidden font-outlier text-xs uppercase tracking-[0.14em] text-ink-3 sm:block">
-            {city}
-            <span className="mx-xs text-rule-strong">·</span>
-            {labels.established}
-          </p>
-          <div className="flex items-center gap-md">
+    <header className="sticky top-0 z-sticky bg-paper/95 backdrop-blur-md border-b border-rule shadow-subtle transition-all duration-200">
+      {/* ── Top Info Line ────────────────────────────────────────────── */}
+      <div className="border-b border-rule/60 bg-paper-2/40 py-1.5 text-xs">
+        <Container className="flex items-center justify-between gap-md">
+          <div className="flex items-center gap-md font-outlier uppercase tracking-[0.14em] text-ink-3">
+            <span>{city}</span>
+            <span className="text-rule-strong">·</span>
+            <span>{labels.established}</span>
+          </div>
+
+          <div className="flex items-center gap-lg">
             <a
               href={`tel:${phoneHref}`}
-              className="inline-flex items-center gap-2xs font-outlier text-xs tracking-[0.06em] text-ink-2 transition-colors hover:text-accent-deep focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
+              className="inline-flex items-center gap-xs font-outlier tracking-[0.06em] text-ink-2 transition-colors hover:text-accent-deep focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
             >
-              <Icon name="phone" size={13} />
+              <Icon name="phone" size={12} />
               <span className="tnum">{phone}</span>
             </a>
-            <span className="hidden h-3 w-px bg-rule sm:block" />
+            <span className="h-3 w-px bg-rule" />
             <LanguageToggle labels={labels} />
           </div>
         </Container>
       </div>
 
-      {/* ── Wordmark ───────────────────────────────────────────────────── */}
-      <Container className="flex items-center justify-between gap-md py-lg lg:justify-center lg:py-xl">
-        <Logo lang={lang} wordmark={wordmark} size="mast" />
+      {/* ── Main Navigation Bar ──────────────────────────────────────── */}
+      <Container className="flex h-16 items-center justify-between gap-xl py-xs">
+        {/* Left: Inline Brand Logo */}
+        <Logo lang={lang} wordmark={wordmark} size="default" />
 
-        {/* Mobile menu trigger — the wordmark row is the only row on small screens */}
-        <button
-          type="button"
-          onClick={() => setMobileOpen((open) => !open)}
-          aria-expanded={mobileOpen}
-          aria-controls="site-menu"
-          className="-mr-xs inline-flex h-11 min-w-11 items-center justify-center gap-2xs rounded-card px-xs text-ink transition-colors hover:bg-paper-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus lg:hidden"
-        >
-          <Icon name={mobileOpen ? "close" : "menu"} size={22} />
-          <span className="font-outlier text-xs uppercase tracking-[0.14em]">
-            {mobileOpen ? labels.close : labels.menu}
-          </span>
-        </button>
-      </Container>
-
-      {/* ── Nav row — sticks as a running head ─────────────────────────── */}
-      <div className="sticky top-0 z-sticky hidden border-y border-rule bg-paper/95 backdrop-blur-sm lg:block">
-        {/* the second line of the double rule */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-[3px] h-px bg-rule" />
-        <Container className="flex items-center justify-center gap-xl">
+        {/* Center: Nav links (Desktop) */}
+        <nav className="hidden items-center gap-lg lg:flex">
           {nav.map((item) => {
             const isPractice = stripLocale(item.href) === "/practice-areas";
             if (!isPractice) {
               return (
-                <Link key={item.href} href={item.href} className={navLinkClass(isActive(item.href))}>
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={navLinkClass(isActive(item.href))}
+                >
                   {item.label}
                   <Underline active={isActive(item.href)} />
                 </Link>
@@ -188,54 +176,72 @@ export function Header({
                 <Icon
                   name="chevron-down"
                   size={14}
-                  className={`transition-transform duration-[120ms] ease-out ${
-                    panelOpen ? "rotate-180" : ""
+                  className={`transition-transform duration-[150ms] ease-out ${
+                    panelOpen ? "rotate-180 text-accent-deep" : ""
                   }`}
                 />
                 <Underline active={isActive(item.href)} />
               </button>
             );
           })}
-          <span className="h-3.5 w-px bg-rule" />
+        </nav>
+
+        {/* Right: CTA Button & Mobile Trigger */}
+        <div className="flex items-center gap-md">
           <Link
             href={localePath(lang, "/contact")}
-            className="whitespace-nowrap py-xs text-sm font-medium text-accent-deep underline decoration-1 underline-offset-[0.35em] transition-[text-decoration-thickness] duration-[120ms] ease-out hover:decoration-2 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
+            className="hidden items-center gap-xs rounded-card bg-accent px-md py-xs text-xs font-medium text-accent-ink shadow-sm transition-all duration-200 hover:bg-accent-deep hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus sm:inline-flex"
           >
-            {labels.getInTouch}
+            <span>{labels.getInTouch}</span>
+            <Icon name="arrow-right" size={14} />
           </Link>
-        </Container>
 
-        {/* Practice-areas disclosure */}
-        <div
-          ref={panelRef}
-          id={panelId}
-          hidden={!panelOpen}
-          className="absolute inset-x-0 top-full border-b border-rule bg-paper-3 shadow-raised"
-        >
-          <Container className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,14rem)] gap-xl py-xl">
-            <PracticeColumn title={labels.corporate} lang={lang} areas={corporate} />
-            <PracticeColumn title={labels.disputes} lang={lang} areas={disputes} />
-            <div className="border-l border-rule pl-xl">
-              <p className="font-display text-lg leading-snug text-ink opsz-display-s">
-                {labels.viewAllPracticeAreas}
-              </p>
-              <Link
-                href={localePath(lang, "/practice-areas")}
-                className="mt-md inline-flex items-center gap-2xs text-sm font-medium text-accent-deep underline decoration-1 underline-offset-[0.35em] hover:decoration-2 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
-              >
-                {labels.practiceAreas}
-                <Icon name="arrow-right" size={15} />
-              </Link>
-            </div>
-          </Container>
+          {/* Mobile menu trigger */}
+          <button
+            type="button"
+            onClick={() => setMobileOpen((open) => !open)}
+            aria-expanded={mobileOpen}
+            aria-controls="site-menu"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-card text-ink transition-colors hover:bg-paper-2 focus-visible:outline-2 focus-visible:outline-focus lg:hidden"
+          >
+            <Icon name={mobileOpen ? "close" : "menu"} size={20} />
+            <span className="sr-only">
+              {mobileOpen ? labels.close : labels.menu}
+            </span>
+          </button>
         </div>
+      </Container>
+
+      {/* Practice-areas disclosure panel */}
+      <div
+        ref={panelRef}
+        id={panelId}
+        hidden={!panelOpen}
+        className="absolute inset-x-0 top-full border-b border-rule bg-paper-3/95 backdrop-blur-md shadow-raised transition-all duration-200"
+      >
+        <Container className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,14rem)] gap-xl py-xl">
+          <PracticeColumn title={labels.corporate} lang={lang} areas={corporate} />
+          <PracticeColumn title={labels.disputes} lang={lang} areas={disputes} />
+          <div className="border-l border-rule pl-xl">
+            <p className="font-display text-lg leading-snug text-ink opsz-display-s">
+              {labels.viewAllPracticeAreas}
+            </p>
+            <Link
+              href={localePath(lang, "/practice-areas")}
+              className="mt-md inline-flex items-center gap-xs text-sm font-medium text-accent-deep hover:underline"
+            >
+              {labels.practiceAreas}
+              <Icon name="arrow-right" size={14} />
+            </Link>
+          </div>
+        </Container>
       </div>
 
-      {/* ── Mobile menu ────────────────────────────────────────────────── */}
+      {/* Mobile menu */}
       <div
         id="site-menu"
         hidden={!mobileOpen}
-        className="border-y border-rule bg-paper-3 lg:hidden"
+        className="border-t border-rule bg-paper-3 lg:hidden"
       >
         <Container className="py-md">
           <ul>
@@ -243,19 +249,19 @@ export function Header({
               <li key={item.href} className="border-b border-rule last:border-b-0">
                 <Link
                   href={item.href}
-                  className={`flex min-h-[52px] items-center justify-between gap-md text-md ${
-                    isActive(item.href) ? "text-ink" : "text-ink-2"
+                  className={`flex min-h-[48px] items-center justify-between text-sm ${
+                    isActive(item.href) ? "font-medium text-ink" : "text-ink-2"
                   }`}
                 >
                   {item.label}
-                  <Icon name="arrow-right" size={16} className="text-ink-3" />
+                  <Icon name="arrow-right" size={14} className="text-ink-3" />
                 </Link>
               </li>
             ))}
           </ul>
           <Link
             href={localePath(lang, "/contact")}
-            className="mt-lg inline-flex min-h-[44px] w-full items-center justify-center gap-xs rounded-card bg-accent px-lg text-sm font-medium text-accent-ink"
+            className="mt-md inline-flex min-h-[44px] w-full items-center justify-center gap-xs rounded-card bg-accent px-lg text-sm font-medium text-accent-ink"
           >
             {labels.getInTouch}
             <Icon name="arrow-right" size={16} />
