@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Field, FieldSet, FormActions, INPUT_SIZED } from "@/components/ui/Field";
 import { Icon } from "@/components/ui/Icon";
@@ -38,6 +38,7 @@ export function SettingsForm({ initialValues }: { initialValues: SettingsValues 
     initialValues.hours.map((hour) => `${hour.days}|${hour.time}`).join("\n")
   );
   const [sectorsText, setSectorsText] = useState(initialValues.sectorsServed.join("\n"));
+  const [dirty, setDirty] = useState(false);
 
   const parsedHours = hoursText
     .split("\n")
@@ -86,8 +87,22 @@ export function SettingsForm({ initialValues }: { initialValues: SettingsValues 
     undefined
   );
 
+  // A successful save clears `dirty`; any field change afterwards sets it again,
+  // so the button falls back to "Save settings" instead of being stuck on "Saved".
+  useEffect(() => {
+    if (state?.ok) {
+      setDirty(false);
+    }
+  }, [state]);
+
+  const saved = state?.ok && !dirty;
+
   return (
-    <form action={formAction} className="grid gap-xl rounded-card border border-rule bg-paper-3 p-lg">
+    <form
+      action={formAction}
+      onChange={() => setDirty(true)}
+      className="grid gap-xl rounded-card border border-rule bg-paper-3 p-lg"
+    >
       <FieldSet
         legend="Contact"
         description="Appears in the footer of every page and on the contact page."
@@ -271,10 +286,10 @@ export function SettingsForm({ initialValues }: { initialValues: SettingsValues 
       </FieldSet>
 
       <FormActions error={state?.error}>
-        <Button type="submit" state={pending ? "loading" : state?.ok ? "success" : "idle"}>
-          {state?.ok && !pending ? "Saved" : "Save settings"}
+        <Button type="submit" state={pending ? "loading" : saved ? "success" : "idle"}>
+          {saved && !pending ? "Saved" : "Save settings"}
         </Button>
-        {state?.ok && !pending ? (
+        {saved && !pending ? (
           <span
             className="flex items-center gap-2xs text-xs text-success"
             role="status"
