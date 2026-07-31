@@ -116,6 +116,7 @@ export function InsightForm({
           aspect="16 / 9"
           previewWidth="w-48"
           accept="image/png,image/jpeg,image/webp"
+          removeHint="The article will fall back to the geometric mark generated from its slug."
         />
       </FieldSet>
 

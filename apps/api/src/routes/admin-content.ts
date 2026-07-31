@@ -326,10 +326,14 @@ contentAdminRouter.put("/testimonials/:id", upload.single("photo"), async (req, 
     res.status(400).json({ error: "Author name and quote are required." });
     return;
   }
+  // Empty input keeps the stored photo; `removePhoto` is the explicit "no photo".
   let photoUrl = existing.photoUrl;
   if (req.file) {
     await deleteStoredUrl(existing.photoUrl);
     photoUrl = await saveUpload(req.file);
+  } else if (asBool(req.body?.removePhoto)) {
+    await deleteStoredUrl(existing.photoUrl);
+    photoUrl = null;
   }
   const ratingRaw = req.body?.rating;
   const rating =
@@ -378,11 +382,9 @@ contentAdminRouter.post("/clients", upload.single("logo"), async (req, res) => {
     res.status(400).json({ error: "Name is required." });
     return;
   }
-  if (!req.file) {
-    res.status(400).json({ error: "Logo image is required." });
-    return;
-  }
-  const logoUrl = await saveUpload(req.file);
+  // Optional: the public logo wall falls back to the client's name as a wordmark,
+  // and the form has never marked the file input required.
+  const logoUrl = req.file ? await saveUpload(req.file) : null;
   const row = await prisma.client.create({
     data: {
       name,
@@ -411,6 +413,9 @@ contentAdminRouter.put("/clients/:id", upload.single("logo"), async (req, res) =
   if (req.file) {
     await deleteStoredUrl(existing.logoUrl);
     logoUrl = await saveUpload(req.file);
+  } else if (asBool(req.body?.removeLogo)) {
+    await deleteStoredUrl(existing.logoUrl);
+    logoUrl = null;
   }
   const row = await prisma.client.update({
     where: { id: existing.id },

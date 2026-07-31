@@ -110,6 +110,7 @@ export function TestimonialForm({
           currentUrl={initialValues?.photoUrl}
           aspect="1 / 1"
           previewWidth="w-24"
+          removeHint="The author's initials will be shown instead."
         />
       </FieldSet>
 

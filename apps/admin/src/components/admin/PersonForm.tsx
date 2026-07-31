@@ -151,6 +151,7 @@ export function PersonForm({
           aspect="3 / 4"
           previewWidth="w-32"
           accept="image/png,image/jpeg,image/webp"
+          removeHint="The profile will fall back to a generated monogram tile."
         />
       </FieldSet>
 

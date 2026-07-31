@@ -33,12 +33,20 @@ export function GalleryForm({
         description="The public gallery lays images out in a mosaic, so landscape and portrait both work — the mix is what gives the page its rhythm."
         className="border-t-0 pt-0"
       >
+        {/* No removal here: a gallery entry is nothing but its image, so clearing
+            it would leave an empty tile. Deleting the entry is the way out. */}
         <ImageField
           name="image"
           currentUrl={initialValues?.imageUrl}
           required={!initialValues}
           aspect="4 / 3"
           previewWidth="w-48"
+          allowRemove={false}
+          hint={
+            initialValues
+              ? "Upload a file to replace this image, or leave empty to keep it. To take the image off the site, delete the entry from the gallery list."
+              : undefined
+          }
         />
       </FieldSet>
 

@@ -101,6 +101,7 @@ export function ClientForm({
           currentUrl={initialValues?.logoUrl}
           aspect="16 / 9"
           previewWidth="w-40"
+          removeHint="The client's name will be set in the display face instead."
         />
       </FieldSet>
 

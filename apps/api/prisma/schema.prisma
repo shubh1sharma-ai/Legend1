@@ -85,7 +85,9 @@ model Insight {
 model Client {
   id           String   @id @default(cuid())
   name         String
-  logoUrl      String
+  // Optional: the public logo wall sets the client's name as a wordmark when
+  // there is no logo, and the panel can clear an uploaded one.
+  logoUrl      String?
   websiteUrl   String?
   sector       String?
   description  String?

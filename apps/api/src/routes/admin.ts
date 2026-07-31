@@ -35,6 +35,16 @@ function parseCsv(value: unknown): string[] {
     .filter(Boolean);
 }
 
+function asBool(value: unknown) {
+  return value === "on" || value === "true" || value === true;
+}
+
+async function deleteStoredUrl(url: string | null | undefined) {
+  if (!url) return;
+  const key = url.split("/").pop();
+  if (key) await storage.delete(key);
+}
+
 // --- Dashboard ---
 adminRouter.get("/dashboard", async (_req, res) => {
   const [
@@ -139,18 +149,20 @@ adminRouter.put("/people/:id", upload.single("photo"), async (req, res) => {
     return;
   }
 
+  // An empty file input means "keep the current photo"; `removePhoto` is how the
+  // panel asks for no photo at all, which is otherwise unreachable once one is set.
   let photoUrl = existing.photoUrl;
   if (req.file) {
-    if (existing.photoUrl) {
-      const oldKey = existing.photoUrl.split("/").pop();
-      if (oldKey) await storage.delete(oldKey);
-    }
+    await deleteStoredUrl(existing.photoUrl);
     const saved = await storage.save({
       buffer: req.file.buffer,
       filename: req.file.originalname,
       contentType: req.file.mimetype,
     });
     photoUrl = saved.url;
+  } else if (asBool(req.body.removePhoto)) {
+    await deleteStoredUrl(existing.photoUrl);
+    photoUrl = null;
   }
 
   try {
@@ -175,10 +187,7 @@ adminRouter.put("/people/:id", upload.single("photo"), async (req, res) => {
 
 adminRouter.delete("/people/:id", async (req, res) => {
   const existing = await prisma.person.findUnique({ where: { id: param(req.params.id) } });
-  if (existing?.photoUrl) {
-    const key = existing.photoUrl.split("/").pop();
-    if (key) await storage.delete(key);
-  }
+  await deleteStoredUrl(existing?.photoUrl);
   await prisma.person.delete({ where: { id: param(req.params.id) } }).catch(() => null);
   res.status(204).send();
 });
@@ -267,16 +276,16 @@ adminRouter.put("/insights/:id", upload.single("cover"), async (req, res) => {
 
   let coverImageUrl = existing.coverImageUrl;
   if (req.file) {
-    if (existing.coverImageUrl) {
-      const oldKey = existing.coverImageUrl.split("/").pop();
-      if (oldKey) await storage.delete(oldKey);
-    }
+    await deleteStoredUrl(existing.coverImageUrl);
     const saved = await storage.save({
       buffer: req.file.buffer,
       filename: req.file.originalname,
       contentType: req.file.mimetype,
     });
     coverImageUrl = saved.url;
+  } else if (asBool(req.body.removeCover)) {
+    await deleteStoredUrl(existing.coverImageUrl);
+    coverImageUrl = null;
   }
 
   try {
@@ -313,10 +322,7 @@ adminRouter.patch("/insights/:id/publish", async (req, res) => {
 
 adminRouter.delete("/insights/:id", async (req, res) => {
   const existing = await prisma.insight.findUnique({ where: { id: param(req.params.id) } });
-  if (existing?.coverImageUrl) {
-    const key = existing.coverImageUrl.split("/").pop();
-    if (key) await storage.delete(key);
-  }
+  await deleteStoredUrl(existing?.coverImageUrl);
   await prisma.insight.delete({ where: { id: param(req.params.id) } }).catch(() => null);
   res.status(204).send();
 });

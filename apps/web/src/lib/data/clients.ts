@@ -3,7 +3,8 @@ import { getSite } from "@/lib/data/site";
 
 export type Client = {
   name: string;
-  logoUrl: string;
+  /** Absent for clients with no logo — the page sets their name as a wordmark. */
+  logoUrl: string | null;
   websiteUrl?: string | null;
   sector?: string | null;
   description?: string | null;
