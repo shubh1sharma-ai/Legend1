@@ -12,7 +12,9 @@ export type StorageAdapter = {
   getUrl(key: string): string;
 };
 
-const UPLOADS_DIR = process.env.UPLOADS_DIR ?? "./storage/uploads";
+const UPLOADS_DIR =
+  process.env.UPLOADS_DIR ??
+  (process.env.VERCEL ? "/tmp/uploads" : "./storage/uploads");
 const PUBLIC_ROUTE_PREFIX = "/api/uploads";
 
 function sanitizeExtension(filename: string) {

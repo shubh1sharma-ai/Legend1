@@ -41,6 +41,11 @@ app.use(
   }
 );
 
-app.listen(port, () => {
-  console.log(`ILS API listening on http://localhost:${port}`);
-});
+if (!process.env.VERCEL) {
+  app.listen(port, () => {
+    console.log(`ILS API listening on http://localhost:${port}`);
+  });
+}
+
+export default app;
+
