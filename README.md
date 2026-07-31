@@ -8,7 +8,7 @@ apps/
 deploy/    PM2 / Nginx / update script templates
 docs/      Roadmaps, admin guide, pending checklist
 ```
-
+.
 Each app has its **own** `package.json`, dependencies, and `.env.local`. There is no shared code package — they talk only over HTTP.
 
 ## Prerequisites

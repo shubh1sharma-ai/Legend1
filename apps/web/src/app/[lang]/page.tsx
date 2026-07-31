@@ -19,7 +19,7 @@ import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { categoryLabel, localizePracticeAreas } from "@/lib/i18n/localize-practice";
 import { localePath } from "@/lib/i18n/path";
 
-export const revalidate = process.env.NODE_ENV === "development" ? 0 : 60;
+export const revalidate = 60;
 
 /**
  * Macrostructure: 10 · Specimen (marketing family).

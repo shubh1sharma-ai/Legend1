@@ -117,9 +117,9 @@ export function HeroMark({ className = "" }: { className?: string }) {
             {/* S middle horizontal bar */}
             <rect x="100" y="70" width="84" height="30" fill="var(--color-accent)" />
             {/* S right lower vertical drop */}
-            <rect x="150" y="100" width="34" height="44" fill="var(--color-accent)" />
+            <rect x="150" y="100" width="34" height="48" fill="var(--color-accent)" />
             {/* S bottom horizontal base bar */}
-            <rect x="10" y="148" width="174" height="36" fill="var(--color-accent)" />
+            <rect x="10" y="144" width="174" height="40" fill="var(--color-accent)" />
           </svg>
         </div>
 
