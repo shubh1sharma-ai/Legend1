@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Field, FieldSet, FormActions, INPUT_SIZED } from "@/components/ui/Field";
 import { Icon } from "@/components/ui/Icon";
@@ -32,6 +32,7 @@ export function HomepageForm({ initialValues }: { initialValues: HomepageValues 
     initialValues.differentiators.map((item) => `${item.title}|${item.body}`).join("\n\n")
   );
   const [tagline, setTagline] = useState(initialValues.heroTagline);
+  const [dirty, setDirty] = useState(false);
 
   const [state, formAction, pending] = useActionState(
     async (_previous: FormState, formData: FormData): Promise<FormState> => {
@@ -68,6 +69,16 @@ export function HomepageForm({ initialValues }: { initialValues: HomepageValues 
     undefined
   );
 
+  // A successful save clears `dirty`; any field change afterwards sets it again,
+  // so the button falls back to "Save changes" instead of being stuck on "Saved".
+  useEffect(() => {
+    if (state?.ok) {
+      setDirty(false);
+    }
+  }, [state]);
+
+  const saved = state?.ok && !dirty;
+
   const size =
     tagline.length <= 50
       ? { label: "Full display size", tone: "text-success" as const }
@@ -76,7 +87,11 @@ export function HomepageForm({ initialValues }: { initialValues: HomepageValues 
         : { label: "Steps down two sizes — consider shortening", tone: "text-danger" as const };
 
   return (
-    <form action={formAction} className="grid gap-xl rounded-card border border-rule bg-paper-3 p-lg">
+    <form
+      action={formAction}
+      onChange={() => setDirty(true)}
+      className="grid gap-xl rounded-card border border-rule bg-paper-3 p-lg"
+    >
       <FieldSet legend="Hero" className="border-t-0 pt-0">
         <Field
           label="Headline"
@@ -181,10 +196,10 @@ export function HomepageForm({ initialValues }: { initialValues: HomepageValues 
       </FieldSet>
 
       <FormActions error={state?.error}>
-        <Button type="submit" state={pending ? "loading" : state?.ok ? "success" : "idle"}>
-          {state?.ok && !pending ? "Saved" : "Save changes"}
+        <Button type="submit" state={pending ? "loading" : saved ? "success" : "idle"}>
+          {saved && !pending ? "Saved" : "Save changes"}
         </Button>
-        {state?.ok && !pending ? (
+        {saved && !pending ? (
           <span
             className="flex items-center gap-2xs text-xs text-success"
             role="status"
