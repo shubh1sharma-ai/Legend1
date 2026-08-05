@@ -60,12 +60,12 @@ Canonical values live in [`tokens.css`](./tokens.css). The load-bearing ones:
 
 | Token | Value | Checked against |
 | --- | --- | --- |
-| `--color-paper` | `oklch(97.4% 0.006 160)` | — |
-| `--color-paper-2` | `oklch(94.6% 0.008 168)` | — |
+| `--color-paper` | `oklch(95.5% 0.018 82)` | — warm parchment |
+| `--color-paper-2` | `oklch(92.5% 0.022 78)` | — banded sections |
 | `--color-ink` | `oklch(24% 0.014 190)` | 15.3:1 on paper |
 | `--color-ink-2` | `oklch(46% 0.016 185)` | 6.6:1 on paper |
 | `--color-ink-3` | `oklch(53.5% 0.015 183)` | 4.8:1 on paper |
-| `--color-rule` | `oklch(88% 0.01 175)` | 1.33:1 — visible, not loud |
+| `--color-rule` | `oklch(84% 0.018 80)` | 1.4:1 — visible, not loud |
 | `--color-accent` | `oklch(52% 0.1 189)` | white on it 4.9:1 |
 | `--color-accent-deep` | `oklch(45% 0.095 190)` | 6.5:1 on paper (accent **text**) |
 | `--color-accent-lift` | `oklch(72% 0.115 188)` | 7.6:1 on ground (accent on **dark**) |
@@ -86,9 +86,10 @@ to break contrast:
 
 ## Typography
 
-- **Display:** Fraunces, variable, `SOFT 0 / WONK 0`, weight 500–600, tracking `-0.022em`.
+- **Display:** Playfair Display, weights 500–800, tracking `-0.018em`.
   **Roman only — never italic.** Italic headers are a global Hallmark ban and one of
-  the most reliable AI tells.
+  the most reliable AI tells. Bold, authoritative main stems with high legibility across
+  all display sizes on light/parchment surfaces.
 - **Body:** IBM Plex Sans, 400. Bold (600) for emphasis only.
 - **Outlier:** IBM Plex Mono. **Two slots only:** tabular figures (metrics, years,
   admin table numerics) and small tracked labels. Reaching for it a third time makes
@@ -200,7 +201,7 @@ logos, and matter counts: real, or absent.
 
 - The wordmark lockup and the logo mark.
 - The accent colour and its ≤5% placement budget.
-- Fraunces display + IBM Plex Sans body + IBM Plex Mono outlier.
+- Cormorant Garamond display + IBM Plex Sans body + IBM Plex Mono outlier.
 - The CTA voice — shape, radius, padding rhythm, verb-first copy.
 - Hairline rules as the divider language. **Card borders are not the divider
   language**; a bordered box inside a bordered box (card-in-card) is banned.

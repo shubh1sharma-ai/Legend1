@@ -1,11 +1,11 @@
 /* Hallmark · genre: editorial · macrostructure: Specimen (marketing) / Index-First
  * (browse) / Long Document (content) / Photographic (gallery)
  * theme: custom · vibe: "editorial authority, printed by the firm"
- * paper: oklch(97.4% .006 160) · accent: oklch(52% .1 189) chromatic-teal
- * display: Fraunces (roman) · body: IBM Plex Sans · outlier: IBM Plex Mono
+ * paper: oklch(95.5% .018 82) warm-parchment · accent: oklch(52% .1 189) chromatic-teal
+ * display: Playfair Display (roman) · body: IBM Plex Sans · outlier: IBM Plex Mono
  * axes: light / high-contrast-serif / chromatic-teal
  * nav: N6 masthead · footer: Ft4 dense colophon (serif)
- * enrichment: Tier-A CSS 3D mark + Tier-B hand-built SVG fallbacks
+ * enrichment: Tier-A SVG line-draw hero mark + Tier-B hand-built SVG fallbacks
  * design-system: design.md · designed-as-app
  */
 
@@ -18,16 +18,16 @@
    ══════════════════════════════════════════════════════════════════════════ */
 
 :root {
-  --color-paper: oklch(97.4% 0.006 160);
-  --color-paper-2: oklch(94.6% 0.008 168);
-  --color-paper-3: oklch(99.2% 0.003 160);
+  --color-paper: oklch(95.5% 0.018 82);
+  --color-paper-2: oklch(92.5% 0.022 78);
+  --color-paper-3: oklch(98.2% 0.010 80);
 
   --color-ink: oklch(24% 0.014 190);
   --color-ink-2: oklch(46% 0.016 185);
   --color-ink-3: oklch(53.5% 0.015 183);
 
-  --color-rule: oklch(88% 0.01 175);
-  --color-rule-strong: oklch(78% 0.012 175);
+  --color-rule: oklch(84% 0.018 80);
+  --color-rule-strong: oklch(74% 0.020 78);
 
   --color-accent: oklch(52% 0.1 189);
   --color-accent-hover: oklch(46% 0.098 190);
@@ -52,7 +52,7 @@
   --color-success: oklch(50% 0.115 155);
   --color-success-soft: oklch(94.5% 0.035 155);
 
-  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-display: var(--font-playfair), ui-serif, Georgia, serif;
   --font-body: var(--font-plex-sans), var(--font-plex-deva), ui-sans-serif, system-ui, sans-serif;
   --font-outlier: var(--font-plex-mono), ui-monospace, "SFMono-Regular", monospace;
   --font-display-deva: var(--font-plex-deva), ui-sans-serif, system-ui, sans-serif;
@@ -68,9 +68,9 @@
   --text-display-s: clamp(2.25rem, 3.2vw + 1rem, 3.5rem);
   --text-display: clamp(2.75rem, 5vw + 1rem, 5.25rem);
 
-  --display-opsz: "opsz" 96;
-  --display-opsz-s: "opsz" 40;
-  --display-tracking: -0.022em;
+  --display-opsz: "wdth" 100; /* Cormorant has no opsz axis — sentinel kept for CSS compat */
+  --display-opsz-s: "wdth" 100;
+  --display-tracking: -0.018em;
 
   --space-3xs: 0.125rem;
   --space-2xs: 0.25rem;
@@ -203,8 +203,8 @@
 
 /* clip, never hidden — hidden creates a scroll container and kills position:sticky */
 html {
-  overflow-x: clip;
   scroll-behavior: smooth;
+  scroll-snap-type: y mandatory;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -216,6 +216,7 @@ body {
   font-size: var(--text-base);
   line-height: 1.65;
   text-rendering: optimizeLegibility;
+  scroll-snap-type: y mandatory;
 }
 
 /* Devanagari runs short against Latin at the same nominal size. */
@@ -415,3 +416,22 @@ html.js [data-rule-draw][data-shown="true"] {
     transform: scaleX(1);
   }
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   SCROLL SNAP — Mandatory Section Snap for All Pages.
+   scroll-snap-type: y mandatory stops scroll on the next section boundary.
+   Every direct block inside <main>, <section>, and .snap-section is a target.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+main > *,
+section,
+footer,
+.snap-section {
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   SVG LINE-DRAW — Scales of Justice hero mark.
+   Handled natively by Web Animations API in HeroMark.tsx.
+   ══════════════════════════════════════════════════════════════════════════ */

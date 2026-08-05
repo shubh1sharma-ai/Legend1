@@ -59,7 +59,7 @@ export default async function LangLayout({
   const areas = localizePracticeAreas(practiceAreas, lang, dict);
 
   return (
-    <div lang={lang} className="flex min-h-full flex-col">
+    <div lang={lang} className="flex h-screen flex-col overflow-hidden bg-paper">
       <JsonLd data={organizationJsonLd(site)} />
       <Header
         lang={lang}
@@ -87,29 +87,31 @@ export default async function LangLayout({
           established: dict.common.established.replace("{founded}", String(site.founded)),
         }}
       />
-      <main className="flex-1">{children}</main>
-      <Footer
-        lang={lang}
-        site={{
-          ...site,
-          positioning: lang === "hi" ? dict.meta.defaultDescription : site.positioning,
-        }}
-        wordmark={dict.meta.siteName}
-        areas={areas}
-        footerNav={getFooterNav(lang, dict)}
-        legalNav={getLegalNav(lang, dict)}
-        labels={{
-          practiceAreas: dict.nav.practiceAreas,
-          firm: dict.common.firm,
-          office: dict.common.office,
-          officeHours: dict.common.officeHours,
-          viewAllPracticeAreas: dict.common.browsePracticeAreas,
-          copyright: dict.common.copyright,
-          disclaimerBlurb: dict.common.disclaimerBlurb,
-          readDisclaimer: dict.common.readDisclaimer,
-          colophonLead: dict.common.colophonLead,
-        }}
-      />
+      <main className="flex-1 overflow-y-auto snap-y snap-mandatory scroll-smooth">
+        {children}
+        <Footer
+          lang={lang}
+          site={{
+            ...site,
+            positioning: lang === "hi" ? dict.meta.defaultDescription : site.positioning,
+          }}
+          wordmark={dict.meta.siteName}
+          areas={areas}
+          footerNav={getFooterNav(lang, dict)}
+          legalNav={getLegalNav(lang, dict)}
+          labels={{
+            practiceAreas: dict.nav.practiceAreas,
+            firm: dict.common.firm,
+            office: dict.common.office,
+            officeHours: dict.common.officeHours,
+            viewAllPracticeAreas: dict.common.browsePracticeAreas,
+            copyright: dict.common.copyright,
+            disclaimerBlurb: dict.common.disclaimerBlurb,
+            readDisclaimer: dict.common.readDisclaimer,
+            colophonLead: dict.common.colophonLead,
+          }}
+        />
+      </main>
       <RevealRoot />
       <script
         dangerouslySetInnerHTML={{

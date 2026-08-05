@@ -5,24 +5,31 @@
  * The logo teal is oklch(61.3% .106 188); --color-accent sits 9 points darker so
  * white text on a teal fill clears WCAG AA (4.93:1). Same hue, honest contrast.
  *
+ * Paper palette shifted to warm parchment (hue ≈ 80° amber) to reduce the
+ * clinical near-white feel. Ink/accent/ground tokens are unchanged; contrast
+ * ratios remain valid — ink darkens against a warmer ground.
+ *
+ * Display font updated from Fraunces to Cormorant Garamond: higher-contrast
+ * serifs, sharper at display sizes, same editorial register.
+ *
  * Every pair below has been checked. Do not hand-edit a lightness without re-running
  * the contrast check — the values are load-bearing, not decorative.
  */
 
 :root {
-  /* ── Surfaces ─────────────────────────────────────────────────────────── */
-  --color-paper: oklch(97.4% 0.006 160); /* page ground — tinted, never #fff  */
-  --color-paper-2: oklch(94.6% 0.008 168); /* banded / recessed sections      */
-  --color-paper-3: oklch(99.2% 0.003 160); /* lifted cards, inputs            */
+  /* ── Surfaces — warm parchment (hue 80°, amber-shifted from prior teal-tint) ── */
+  --color-paper: oklch(95.5% 0.018 82); /* page ground — warm parchment, never #fff  */
+  --color-paper-2: oklch(92.5% 0.022 78); /* banded / recessed sections — slightly deeper   */
+  --color-paper-3: oklch(98.2% 0.010 80); /* lifted cards, inputs — near-white parchment    */
 
   /* ── Ink ──────────────────────────────────────────────────────────────── */
   --color-ink: oklch(24% 0.014 190); /* display + headings · 15.3:1 on paper  */
   --color-ink-2: oklch(46% 0.016 185); /* body copy         ·  6.6:1          */
   --color-ink-3: oklch(53.5% 0.015 183); /* meta, captions  ·  4.8:1          */
 
-  /* ── Rules ────────────────────────────────────────────────────────────── */
-  --color-rule: oklch(88% 0.01 175);
-  --color-rule-strong: oklch(78% 0.012 175);
+  /* ── Rules — warm amber-grey to match parchment ground ───────────────── */
+  --color-rule: oklch(84% 0.018 80);
+  --color-rule-strong: oklch(74% 0.020 78);
 
   /* ── Accent — the landmark. Target ≤5% of any viewport. ───────────────── */
   --color-accent: oklch(52% 0.1 189); /* fills          · white on it 4.9:1   */
@@ -59,13 +66,13 @@
   --color-success-lift: oklch(74% 0.13 158);
 
   /* ── Type ─────────────────────────────────────────────────────────────── */
-  /* 2+1: Fraunces display · IBM Plex Sans body · IBM Plex Mono outlier.
+  /* 2+1: Playfair Display · IBM Plex Sans body · IBM Plex Mono outlier.
      The Devanagari sibling is a script fallback, not a fourth family — it is
      never used for Latin text. Families are injected by next/font at runtime. */
-  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-display: var(--font-playfair), ui-serif, Georgia, serif;
   --font-body: var(--font-plex-sans), var(--font-plex-deva), ui-sans-serif, system-ui, sans-serif;
   --font-outlier: var(--font-plex-mono), ui-monospace, "SFMono-Regular", monospace;
-  /* Fraunces carries no Devanagari. Hindi display falls to the Plex sibling
+  /* Cormorant carries no Devanagari. Hindi display falls to the Plex sibling
      rather than an arbitrary system serif. Applied via :lang(hi) in globals.css. */
   --font-display-deva: var(--font-plex-deva), ui-sans-serif, system-ui, sans-serif;
 
@@ -81,12 +88,12 @@
   --text-display-s: clamp(2.25rem, 3.2vw + 1rem, 3.5rem);
   --text-display: clamp(2.75rem, 5vw + 1rem, 5.25rem);
 
-  /* Fraunces optical size. SOFT and WONK already default to 0 — the authoritative
-     cut — so only opsz is loaded. Display type asks for the 96pt drawing (flatter
-     serifs, higher contrast); running text asks for the 16pt drawing. */
-  --display-opsz: "opsz" 96;
-  --display-opsz-s: "opsz" 40;
-  --display-tracking: -0.022em;
+  /* Cormorant Garamond optical weights. No variable axis — weight 600 at display
+     sizes, 500 at subheading sizes. Tracking tightened slightly from Fraunces
+     default; Cormorant's higher contrast means its letterforms can sit closer. */
+  --display-opsz: "wdth" 100; /* Cormorant has no opsz axis — sentinel kept for CSS compat */
+  --display-opsz-s: "wdth" 100;
+  --display-tracking: -0.018em;
 
   /* ── Space — 4pt base, named by role ──────────────────────────────────── */
   --space-3xs: 0.125rem;

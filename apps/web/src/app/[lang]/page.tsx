@@ -78,7 +78,7 @@ export default async function HomePage({
   return (
     <>
       {/* ── Hero — Specimen, left-biased, 7/5 ─────────────────────────── */}
-      <section data-mark-surface className="relative overflow-hidden bg-paper">
+      <section data-mark-surface className="relative overflow-hidden bg-paper snap-section">
         <Container className="grid items-center gap-2xl pt-2xl pb-3xl lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-4xl lg:pt-3xl">
           <div>
             <p className="font-outlier text-xs uppercase tracking-[0.16em] text-accent-deep">
@@ -117,7 +117,7 @@ export default async function HomePage({
       </section>
 
       {/* ── Practice index ────────────────────────────────────────────── */}
-      <Section pad="loose">
+      <Section pad="loose" className="snap-section">
         <Container>
           <SectionHead
             title={dict.home.practiceTitle}
@@ -147,7 +147,7 @@ export default async function HomePage({
       </Section>
 
       {/* ── How we work — the one dark fold ───────────────────────────── */}
-      <Section tone="ground" pad="loose">
+      <Section tone="ground" pad="loose" className="snap-section">
         <Container>
           <SectionHead
             invert
@@ -180,7 +180,7 @@ export default async function HomePage({
       </Section>
 
       {/* ── About — asymmetric prose ──────────────────────────────────── */}
-      <Section>
+      <Section className="snap-section">
         <Container>
           <div className="grid gap-xl lg:grid-cols-[minmax(0,4fr)_minmax(0,6fr)] lg:gap-4xl">
             <h2 className="text-balance text-2xl leading-tight opsz-display-s md:text-3xl">
@@ -202,7 +202,7 @@ export default async function HomePage({
 
       {/* ── People ────────────────────────────────────────────────────── */}
       {leadership.length > 0 ? (
-        <Section tone="paper-2" pad="loose">
+        <Section tone="paper-2" pad="loose" className="snap-section">
           <Container>
             <SectionHead
               title={dict.home.peopleTitle}
@@ -229,7 +229,7 @@ export default async function HomePage({
 
       {/* ── Insights ──────────────────────────────────────────────────── */}
       {latestInsights.length > 0 ? (
-        <Section>
+        <Section className="snap-section">
           <Container>
             <SectionHead
               title={dict.home.insightsTitle}
@@ -255,7 +255,7 @@ export default async function HomePage({
       ) : null}
 
       {/* ── Closing statement ─────────────────────────────────────────── */}
-      <Section tone="ground" pad="loose">
+      <Section tone="ground" pad="loose" className="snap-section">
         <Container>
           <div className="grid gap-xl lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-4xl">
             <div>

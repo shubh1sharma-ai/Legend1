@@ -1,19 +1,20 @@
 import type { Metadata } from "next";
-import { Fraunces, IBM_Plex_Mono, IBM_Plex_Sans, IBM_Plex_Sans_Devanagari } from "next/font/google";
+import { IBM_Plex_Mono, IBM_Plex_Sans, IBM_Plex_Sans_Devanagari, Playfair_Display } from "next/font/google";
 import { rootMetadataBase } from "@/lib/seo/metadata";
 import "./globals.css";
 
 /**
  * 2 + 1, plus a script sibling — see design.md § Typography.
  *
- * Fraunces defaults to SOFT 0 / WONK 0, which is the authoritative cut, so only
- * the optical-size axis is loaded. opsz lets display type use the 96pt drawing
- * (flatter serifs, higher contrast) and running text the 16pt one.
+ * Playfair Display — premium editorial serif with bold, authoritative stems
+ * and high legibility at display and section heading sizes.
+ * Roman only — italic headers are banned (design.md § Typography).
  */
-const fraunces = Fraunces({
-  variable: "--font-fraunces",
+const playfair = Playfair_Display({
+  variable: "--font-playfair",
   subsets: ["latin"],
-  axes: ["opsz"],
+  weight: ["500", "600", "700", "800"],
+  style: ["normal"],
   display: "swap",
 });
 
@@ -82,7 +83,7 @@ export default function RootLayout({
       lang="en"
       suppressHydrationWarning
       data-scroll-behavior="smooth"
-      className={`${fraunces.variable} ${plexSans.variable} ${plexMono.variable} ${plexDevanagari.variable} h-full antialiased`}
+      className={`${playfair.variable} ${plexSans.variable} ${plexMono.variable} ${plexDevanagari.variable} h-full antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: BOOT }} />
