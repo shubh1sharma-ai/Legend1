@@ -84,3 +84,4 @@ npm run build:all
 | `apps/api` | Prisma, Neon, JWT auth, people/insights CRUD, file uploads |
 | `apps/web` | Public pages (`/en`, `/hi`); fetches API for CMS content |
 | `apps/admin` | Admin UI; calls `/api/auth/*` and `/api/admin/*` with Bearer JWT |
+| jnciewbjjwidnuebiebwqjojieolwqnjxpqwjihc
