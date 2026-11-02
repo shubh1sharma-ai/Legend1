@@ -1,0 +1,12 @@
+# Netlify — public site (apps/web)
+# In Netlify UI: Base directory = apps/web, Production branch = feat/attorna-demo7-ui
+
+[build]
+  command = "npm run build"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
+
+[build.environment]
+  NODE_VERSION = "20"
+  NPM_FLAGS = "--legacy-peer-deps"

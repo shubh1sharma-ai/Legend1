@@ -1,0 +1,36 @@
+# Render Blueprint — ILS API (branch preview)
+# Deploy from GitHub branch feat/attorna-demo7-ui, root: apps/api
+# Uploads use UPLOADS_DIR on disk (ephemeral on free tier — OK for staging).
+
+services:
+  - type: web
+    name: ils-api-preview
+    runtime: node
+    region: singapore
+    plan: free
+    branch: feat/attorna-demo7-ui
+    rootDir: apps/api
+    buildCommand: npm install && npm run build && npx prisma migrate deploy
+    startCommand: npm run start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: PORT
+        value: "4000"
+      - key: UPLOADS_DIR
+        value: /var/data/uploads
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_URL
+        sync: false
+      - key: AUTH_SECRET
+        generateValue: true
+      - key: CORS_ORIGINS
+        sync: false
+      - key: ADMIN_SEED_EMAIL
+        sync: false
+      - key: ADMIN_SEED_PASSWORD
+        sync: false
+      - key: ADMIN_SEED_NAME
+        value: ILS Admin

@@ -59,12 +59,13 @@ export default async function LangLayout({
   const areas = localizePracticeAreas(practiceAreas, lang, dict);
 
   return (
-    <div lang={lang} className="flex h-screen flex-col overflow-hidden bg-paper">
+    <div lang={lang} className="flex min-h-dvh flex-col bg-paper">
       <JsonLd data={organizationJsonLd(site)} />
       <Header
         lang={lang}
         phone={site.phone}
         phoneHref={site.phoneHref}
+        email={site.email}
         city={site.address.city}
         nav={getPrimaryNav(lang, dict)}
         allNav={getFooterNav(lang, dict)}
@@ -87,7 +88,7 @@ export default async function LangLayout({
           established: dict.common.established.replace("{founded}", String(site.founded)),
         }}
       />
-      <main className="flex-1 overflow-y-auto snap-y snap-mandatory scroll-smooth">
+      <main className="flex-1">
         {children}
         <Footer
           lang={lang}

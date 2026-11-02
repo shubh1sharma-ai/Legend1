@@ -1,36 +1,32 @@
 import { notFound } from "next/navigation";
-import { HeroMark } from "@/components/brand/HeroMark";
-import { InsightCard } from "@/components/InsightCard";
+import { ConsultationBand } from "@/components/attorna/ConsultationBand";
+import { FeatureTile } from "@/components/attorna/FeatureTile";
+import { HomeHero } from "@/components/attorna/HomeHero";
+import { InsightGridCard } from "@/components/attorna/InsightGridCard";
+import { MetricsShowcase } from "@/components/attorna/MetricsShowcase";
+import { PracticeBento } from "@/components/attorna/PracticeBento";
+import { TestimonialShowcase } from "@/components/attorna/TestimonialShowcase";
+import { TrustStrip } from "@/components/attorna/TrustStrip";
 import { PersonCard } from "@/components/PersonCard";
-import { PracticeAreaCard } from "@/components/PracticeAreaCard";
-import { StatStrip } from "@/components/StatStrip";
-import { Action, TextAction } from "@/components/ui/Action";
+import { TextAction } from "@/components/ui/Action";
 import { Container } from "@/components/ui/Container";
 import { Rule } from "@/components/ui/Rule";
 import { Section, SectionHead } from "@/components/ui/Section";
+import { getClients, getSectorsServed } from "@/lib/data/clients";
 import { getHomepage } from "@/lib/data/homepage";
 import { getInsights } from "@/lib/data/insights";
 import { getMetrics } from "@/lib/data/metrics";
 import { getPeople } from "@/lib/data/people";
 import { practiceAreas } from "@/lib/data/practice-areas";
 import { getSite } from "@/lib/data/site";
+import { getTestimonials } from "@/lib/data/testimonials";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
-import { categoryLabel, localizePracticeAreas } from "@/lib/i18n/localize-practice";
+import { localizePracticeAreas } from "@/lib/i18n/localize-practice";
 import { localePath } from "@/lib/i18n/path";
 
 export const revalidate = 60;
 
-/**
- * Macrostructure: 10 · Specimen (marketing family).
- *
- * Asymmetric spans, hairline dividers between sections, typographic CTAs
- * outnumbering filled ones, and display type doing the hierarchy work.
- *
- * Eyebrow budget for this page: 2 (hero, and the dark "how we work" fold). The
- * previous build put one on all seven sections, which flattened them into a
- * template — see design.md § Macrostructure families.
- */
 export default async function HomePage({
   params,
 }: {
@@ -40,22 +36,35 @@ export default async function HomePage({
   if (!isLocale(raw)) notFound();
   const lang = raw as Locale;
 
-  const [people, insights, homepage, metrics, site, dict] = await Promise.all([
+  const [
+    people,
+    insights,
+    homepage,
+    metrics,
+    site,
+    testimonials,
+    clients,
+    sectors,
+    dict,
+  ] = await Promise.all([
     getPeople(),
     getInsights(),
     getHomepage(),
     getMetrics(),
     getSite(),
+    getTestimonials(),
+    getClients(),
+    getSectorsServed(),
     getDictionary(lang),
   ]);
 
   const areas = localizePracticeAreas(practiceAreas, lang, dict);
   const featuredAreas = areas.slice(0, 6);
-  const leadership = people.filter((person) => person.group === "Leadership").slice(0, 3);
+  const teamPreview = people.filter((p) => p.group === "Leadership").slice(0, 4);
   const latestInsights = insights.slice(0, 3);
+  const testimonialPreview = testimonials.slice(0, 3);
+  const yearsActive = new Date().getFullYear() - site.founded;
 
-  // /en reads CMS homepage copy; /hi falls back to the dictionary until the CMS
-  // carries bilingual fields.
   const hero = {
     tagline: lang === "hi" ? dict.home.heroTagline : homepage.heroTagline,
     subheading: lang === "hi" ? dict.meta.defaultDescription : homepage.heroSubheading,
@@ -66,159 +75,156 @@ export default async function HomePage({
     differentiators: lang === "hi" ? dict.home.fallbackDiff : homepage.differentiators,
   };
 
-  // Hero copy is CMS-editable, so the size bracket is enforced here rather than
-  // trusted to whoever types it — design.md § Hero headline sizing.
-  const headlineSize =
-    hero.tagline.length <= 50
-      ? "text-display"
-      : hero.tagline.length <= 90
-        ? "text-display-s"
-        : "text-3xl";
+  const pillarLinks = [
+    localePath(lang, "/about"),
+    localePath(lang, "/contact"),
+    localePath(lang, "/people"),
+  ];
 
   return (
     <>
-      {/* ── Hero — Specimen, left-biased, 7/5 ─────────────────────────── */}
-      <section data-mark-surface className="relative overflow-hidden bg-paper snap-section">
-        <Container className="grid items-center gap-2xl pt-2xl pb-3xl lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-4xl lg:pt-3xl">
-          <div>
-            <p className="font-outlier text-xs uppercase tracking-[0.16em] text-accent-deep">
-              {dict.home.eyebrow}
-            </p>
+      <HomeHero
+        site={site}
+        eyebrow={dict.home.eyebrow}
+        title={hero.tagline}
+        subheading={hero.subheading}
+        extra={dict.home.heroExtra}
+        primaryLabel={hero.primaryLabel}
+        primaryHref={hero.primaryHref}
+        secondaryLabel={hero.secondaryLabel}
+        secondaryHref={hero.secondaryHref}
+        yearsActive={yearsActive}
+      />
 
-            <h1
-              className={`mt-lg text-balance leading-[0.98] opsz-display ${headlineSize}`}
-            >
-              {hero.tagline}
-            </h1>
+      <MetricsShowcase metrics={metrics} />
 
-            <div className="mt-xl max-w-[8rem]">
-              <Rule tone="accent" weight="thick" animate />
+      <TrustStrip
+        label={dict.home.trustedBy}
+        clients={clients}
+        sectors={sectors.length ? sectors : site.sectorsServed}
+      />
+
+      {hero.differentiators.length > 0 ? (
+        <Section pad="loose">
+          <Container>
+            <SectionHead
+              align="center"
+              eyebrow={dict.home.processEyebrow}
+              title={dict.home.processTitle}
+              lede={dict.home.howWeWorkDescription}
+              className="mb-2xl"
+            />
+            <div className="grid gap-lg md:grid-cols-3">
+              {hero.differentiators.slice(0, 3).map((item, index) => (
+                <FeatureTile
+                  key={item.title}
+                  title={item.title}
+                  body={item.body}
+                  learnMore={dict.common.learnMore}
+                  href={pillarLinks[index % pillarLinks.length]}
+                  index={index}
+                />
+              ))}
             </div>
+          </Container>
+        </Section>
+      ) : null}
 
-            <p className="mt-xl max-w-[52ch] text-pretty text-md leading-relaxed text-ink-2">
-              {hero.subheading} {dict.home.heroExtra}
-            </p>
-
-            <div className="mt-2xl flex flex-wrap items-center gap-x-xl gap-y-md">
-              <Action href={hero.primaryHref}>{hero.primaryLabel}</Action>
-              <TextAction href={hero.secondaryHref}>{hero.secondaryLabel}</TextAction>
-            </div>
-          </div>
-
-          {/* Decorative. Hidden below the layout breakpoint — a 3D stack on a
-              375px screen is noise competing with the headline. */}
-          <div className="hidden lg:block">
-            <HeroMark className="mx-auto w-full max-w-[26rem]" />
-          </div>
-        </Container>
-
-        {/* Renders only if the CMS has metrics. Nothing is invented here. */}
-        <StatStrip metrics={metrics} />
-      </section>
-
-      {/* ── Practice index ────────────────────────────────────────────── */}
-      <Section pad="loose" className="snap-section">
+      <Section tone="paper-2" pad="loose">
         <Container>
           <SectionHead
+            align="center"
+            eyebrow={dict.home.practiceEyebrow}
             title={dict.home.practiceTitle}
             lede={dict.home.practiceDescription}
             action={
-              <TextAction href={localePath(lang, "/practice-areas")}>
+              <TextAction href={localePath(lang, "/practice-areas")} className="mx-auto md:mx-0">
                 {dict.common.browsePracticeAreas}
               </TextAction>
             }
+            className="mb-2xl"
           />
-
-          <div className="mt-2xl grid gap-x-4xl lg:grid-cols-2">
-            {featuredAreas.map((area, position) => (
-              <PracticeAreaCard
-                key={area.slug}
-                area={area}
-                lang={lang}
-                ordinal={position + 1}
-                index={position % 2}
-                categoryLabel={categoryLabel(area.category, dict)}
-                learnMore={dict.common.learnMore}
-              />
-            ))}
-          </div>
-          <Rule />
+          <PracticeBento areas={featuredAreas} lang={lang} learnMore={dict.common.learnMore} />
         </Container>
       </Section>
 
-      {/* ── How we work — the one dark fold ───────────────────────────── */}
-      <Section tone="ground" pad="loose" className="snap-section">
+      <Section pad="loose">
         <Container>
-          <SectionHead
-            invert
-            eyebrow={dict.home.howWeWorkEyebrow}
-            title={dict.home.howWeWorkTitle}
-            lede={dict.home.howWeWorkDescription}
-          />
-
-          <div className="mt-3xl grid gap-xl md:grid-cols-3 md:gap-2xl">
-            {hero.differentiators.map((item, position) => (
-              <div
-                key={item.title}
-                data-reveal
-                style={{ "--i": position } as React.CSSProperties}
-              >
-                <Rule tone="inverse" />
-                <p className="tnum mt-md font-outlier text-xs text-accent-lift">
-                  {String(position + 1).padStart(2, "0")}
+          <div className="grid items-center gap-2xl lg:grid-cols-2 lg:gap-4xl">
+            <div
+              className="relative order-2 lg:order-1"
+              data-reveal
+              style={{ "--i": 0 } as React.CSSProperties}
+            >
+              <div className="rounded-card border border-rule bg-paper-2 p-2xl md:p-3xl">
+                <p className="font-outlier text-xs uppercase tracking-[0.16em] text-accent-deep">
+                  {dict.home.aboutEyebrow}
                 </p>
-                <h3 className="mt-sm text-balance text-lg leading-snug !text-on-ground opsz-display-s">
-                  {item.title}
-                </h3>
-                <p className="mt-md text-pretty text-sm leading-relaxed text-on-ground-2">
-                  {item.body}
+                <h2 className="mt-md text-balance text-2xl leading-tight opsz-display-s md:text-3xl">
+                  {dict.home.aboutTitle}
+                </h2>
+                <p className="mt-lg text-pretty leading-relaxed text-ink-2">
+                  {dict.home.aboutP1.replace("{founded}", String(site.founded))}
                 </p>
+                <p className="mt-md text-pretty leading-relaxed text-ink-2">{dict.home.aboutP2}</p>
+                <TextAction href={localePath(lang, "/about")} className="mt-xl inline-flex">
+                  {dict.common.moreAboutFirm.replace(/\s*→\s*$/, "")}
+                </TextAction>
               </div>
-            ))}
-          </div>
-        </Container>
-      </Section>
-
-      {/* ── About — asymmetric prose ──────────────────────────────────── */}
-      <Section className="snap-section">
-        <Container>
-          <div className="grid gap-xl lg:grid-cols-[minmax(0,4fr)_minmax(0,6fr)] lg:gap-4xl">
-            <h2 className="text-balance text-2xl leading-tight opsz-display-s md:text-3xl">
-              {dict.home.aboutTitle}
-            </h2>
-            <div className="max-w-[62ch] space-y-lg text-pretty leading-relaxed text-ink-2">
-              <p className="text-md">
-                {lang === "hi" ? dict.meta.defaultDescription : site.positioning}
-              </p>
-              <p>{dict.home.aboutP1.replace("{founded}", String(site.founded))}</p>
-              <p>{dict.home.aboutP2}</p>
-              <TextAction href={localePath(lang, "/about")}>
-                {dict.common.moreAboutFirm.replace(/\s*→\s*$/, "")}
-              </TextAction>
+            </div>
+            <div
+              className="order-1 lg:order-2"
+              data-reveal
+              style={{ "--i": 1 } as React.CSSProperties}
+            >
+              <div className="on-dark-surface relative overflow-hidden rounded-card bg-ground p-xl text-on-ground md:p-2xl">
+                <p className="font-display text-xl leading-snug !text-on-ground opsz-display-s md:text-2xl">
+                  {lang === "hi" ? dict.meta.defaultDescription : site.positioning}
+                </p>
+                <div className="mt-xl">
+                  <Rule tone="inverse" />
+                </div>
+                <ul className="mt-lg space-y-md text-sm text-on-ground-2">
+                  <li className="flex gap-sm">
+                    <span className="text-accent-lift" aria-hidden="true">—</span>
+                    Supreme Court, High Courts, NCLT/NCLAT, DRT, CCI
+                  </li>
+                  <li className="flex gap-sm">
+                    <span className="text-accent-lift" aria-hidden="true">—</span>
+                    Partner-led matters with structured client updates
+                  </li>
+                  <li className="flex gap-sm">
+                    <span className="text-accent-lift" aria-hidden="true">—</span>
+                    {site.address.city} · Pan-India instructions
+                  </li>
+                </ul>
+              </div>
             </div>
           </div>
         </Container>
       </Section>
 
-      {/* ── People ────────────────────────────────────────────────────── */}
-      {leadership.length > 0 ? (
-        <Section tone="paper-2" pad="loose" className="snap-section">
+      {teamPreview.length > 0 ? (
+        <Section tone="paper-2" pad="loose">
           <Container>
             <SectionHead
+              align="center"
+              eyebrow={dict.home.peopleEyebrow}
               title={dict.home.peopleTitle}
               action={
-                <TextAction href={localePath(lang, "/people")}>
+                <TextAction href={localePath(lang, "/people")} className="mx-auto md:mx-0">
                   {dict.common.viewAllPeople.replace(/\s*→\s*$/, "")}
                 </TextAction>
               }
+              className="mb-2xl"
             />
-            <div className="mt-2xl grid gap-xl sm:grid-cols-2 lg:grid-cols-3 lg:gap-2xl">
-              {leadership.map((person, position) => (
+            <div className="grid gap-xl sm:grid-cols-2 lg:grid-cols-4">
+              {teamPreview.map((person, index) => (
                 <PersonCard
                   key={person.slug}
                   person={person}
                   lang={lang}
-                  index={position}
+                  index={index}
                   viewProfile={dict.common.viewProfile}
                 />
               ))}
@@ -227,51 +233,57 @@ export default async function HomePage({
         </Section>
       ) : null}
 
-      {/* ── Insights ──────────────────────────────────────────────────── */}
-      {latestInsights.length > 0 ? (
-        <Section className="snap-section">
+      {testimonialPreview.length > 0 ? (
+        <Section pad="loose">
           <Container>
             <SectionHead
+              align="center"
+              eyebrow={dict.testimonials.eyebrow}
+              title={dict.testimonials.headline}
+              lede={dict.testimonials.lead}
+              className="mb-2xl"
+            />
+            <TestimonialShowcase items={testimonialPreview} />
+          </Container>
+        </Section>
+      ) : null}
+
+      <ConsultationBand
+        lang={lang}
+        site={site}
+        title={dict.home.ctaTitle}
+        body={dict.home.ctaBody}
+        ctaLabel={dict.common.getInTouch}
+      />
+
+      {latestInsights.length > 0 ? (
+        <Section pad="loose">
+          <Container>
+            <SectionHead
+              align="center"
+              eyebrow={dict.home.insightsEyebrow}
               title={dict.home.insightsTitle}
               action={
-                <TextAction href={localePath(lang, "/insights")}>
+                <TextAction href={localePath(lang, "/insights")} className="mx-auto md:mx-0">
                   {dict.common.viewAllInsights.replace(/\s*→\s*$/, "")}
                 </TextAction>
               }
+              className="mb-2xl"
             />
-            <div className="mt-2xl">
-              {latestInsights.map((insight, position) => (
-                <InsightCard
+            <div className="grid gap-lg md:grid-cols-3">
+              {latestInsights.map((insight, index) => (
+                <InsightGridCard
                   key={insight.slug}
                   insight={insight}
                   lang={lang}
-                  index={position}
                   readMore={dict.common.readMore}
+                  index={index}
                 />
               ))}
             </div>
           </Container>
         </Section>
       ) : null}
-
-      {/* ── Closing statement ─────────────────────────────────────────── */}
-      <Section tone="ground" pad="loose" className="snap-section">
-        <Container>
-          <div className="grid gap-xl lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-4xl">
-            <div>
-              <h2 className="max-w-[18ch] text-balance leading-[1.05] !text-on-ground opsz-display text-display-s">
-                {dict.home.ctaTitle}
-              </h2>
-              <p className="mt-lg max-w-[48ch] text-pretty text-md leading-relaxed text-on-ground-2">
-                {dict.home.ctaBody}
-              </p>
-            </div>
-            <Action variant="inverse" href={localePath(lang, "/contact")}>
-              {dict.common.contactUs}
-            </Action>
-          </div>
-        </Container>
-      </Section>
     </>
   );
 }

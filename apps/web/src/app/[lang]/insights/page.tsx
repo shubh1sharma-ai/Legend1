@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { InsightCard } from "@/components/InsightCard";
+import { InsightGridCard } from "@/components/attorna/InsightGridCard";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Container } from "@/components/ui/Container";
-import { Rule } from "@/components/ui/Rule";
 import { Section } from "@/components/ui/Section";
 import { getInsights } from "@/lib/data/insights";
 import { isLocale, type Locale } from "@/lib/i18n/config";
@@ -61,17 +60,16 @@ export default async function InsightsPage({
           {insights.length === 0 ? (
             <p className="max-w-[52ch] text-md text-ink-3">{dict.insights.empty}</p>
           ) : (
-            <div className="max-w-[64rem]">
+            <div className="grid gap-lg sm:grid-cols-2 lg:grid-cols-3">
               {insights.map((insight, position) => (
-                <InsightCard
+                <InsightGridCard
                   key={insight.slug}
                   insight={insight}
                   lang={lang}
-                  index={Math.min(position, 5)}
+                  index={position}
                   readMore={dict.common.readMore}
                 />
               ))}
-              <Rule />
             </div>
           )}
         </Container>

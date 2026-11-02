@@ -70,6 +70,9 @@ export type Dictionary = {
     insightsTitle: string;
     ctaTitle: string;
     ctaBody: string;
+    trustedBy: string;
+    processEyebrow: string;
+    processTitle: string;
     fallbackDiff: Array<{ title: string; body: string }>;
   };
   about: {

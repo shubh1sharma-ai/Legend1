@@ -204,7 +204,6 @@
 /* clip, never hidden — hidden creates a scroll container and kills position:sticky */
 html {
   scroll-behavior: smooth;
-  scroll-snap-type: y mandatory;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -216,7 +215,6 @@ body {
   font-size: var(--text-base);
   line-height: 1.65;
   text-rendering: optimizeLegibility;
-  scroll-snap-type: y mandatory;
 }
 
 /* Devanagari runs short against Latin at the same nominal size. */
@@ -239,6 +237,20 @@ h4 {
   /* long practice-area names must break rather than push the page sideways */
   overflow-wrap: anywhere;
   min-width: 0;
+}
+
+/* Dark bands (hero, page headers) — global h* color must not override utilities */
+.on-dark-surface {
+  color: var(--color-on-ground-2);
+}
+.on-dark-surface :is(h1, h2, h3, h4) {
+  color: var(--color-on-ground);
+}
+.on-dark-surface p {
+  color: var(--color-on-ground-2);
+}
+.on-dark-surface .text-on-ground-2 {
+  color: var(--color-on-ground-2);
 }
 
 /* Fraunces has no Devanagari coverage; without this every Hindi heading
@@ -417,18 +429,55 @@ html.js [data-rule-draw][data-shown="true"] {
   }
 }
 
-/* ══════════════════════════════════════════════════════════════════════════
-   SCROLL SNAP — Mandatory Section Snap for All Pages.
-   scroll-snap-type: y mandatory stops scroll on the next section boundary.
-   Every direct block inside <main>, <section>, and .snap-section is a target.
-   ══════════════════════════════════════════════════════════════════════════ */
-
-main > *,
-section,
-footer,
+/* Optional section snap — opt in with .snap-section only (not global). */
 .snap-section {
   scroll-snap-align: start;
-  scroll-snap-stop: always;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   ATTORNA-INSPIRED SURFACES
+   ══════════════════════════════════════════════════════════════════════════ */
+
+.hero-grid {
+  background-image:
+    linear-gradient(var(--color-on-ground-rule) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-on-ground-rule) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, black, transparent);
+}
+
+.trust-marquee {
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, black 8%, black 92%, transparent);
+}
+
+.trust-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: trust-scroll 45s linear infinite;
+}
+
+.trust-marquee:hover .trust-marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes trust-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trust-marquee-track {
+    animation: none;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: auto;
+    gap: var(--space-md);
+  }
 }
 
 /* ══════════════════════════════════════════════════════════════════════════

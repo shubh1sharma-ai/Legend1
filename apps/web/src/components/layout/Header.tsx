@@ -29,6 +29,7 @@ export function Header({
   lang,
   phone,
   phoneHref,
+  email,
   city,
   nav,
   allNav,
@@ -39,6 +40,7 @@ export function Header({
   lang: Locale;
   phone: string;
   phoneHref: string;
+  email: string;
   city: string;
   nav: NavItem[];
   allNav?: NavItem[];
@@ -116,26 +118,33 @@ export function Header({
     (active ? "text-ink font-medium" : "text-ink-2 hover:text-ink");
 
   return (
-    <header className="sticky top-0 z-sticky bg-paper/95 backdrop-blur-md border-b border-rule shadow-subtle transition-all duration-200">
-      {/* ── Top Info Line ────────────────────────────────────────────── */}
-      <div className="border-b border-rule/60 bg-paper-2/40 py-1.5 text-xs">
-        <Container className="flex items-center justify-between gap-md">
-          <div className="flex items-center gap-md font-outlier uppercase tracking-[0.14em] text-ink-3">
+    <header className="sticky top-0 z-sticky border-b border-rule bg-paper shadow-subtle">
+      {/* Attorna-style utility bar */}
+      <div className="bg-ground py-2 text-xs text-on-ground-2">
+        <Container className="flex flex-wrap items-center justify-between gap-sm">
+          <div className="flex flex-wrap items-center gap-md font-outlier uppercase tracking-[0.12em]">
             <span>{city}</span>
-            <span className="text-rule-strong">·</span>
-            <span>{labels.established}</span>
+            <span className="hidden text-on-ground-rule sm:inline">·</span>
+            <span className="hidden sm:inline">{labels.established}</span>
           </div>
 
-          <div className="flex items-center gap-lg">
+          <div className="flex flex-wrap items-center gap-md md:gap-lg">
             <a
               href={`tel:${phoneHref}`}
-              className="inline-flex items-center gap-xs font-outlier tracking-[0.06em] text-ink-2 transition-colors hover:text-accent-deep focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
+              className="inline-flex items-center gap-xs transition-colors hover:text-accent-lift focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
             >
               <Icon name="phone" size={12} />
               <span className="tnum">{phone}</span>
             </a>
-            <span className="h-3 w-px bg-rule" />
-            <LanguageToggle labels={labels} />
+            <a
+              href={`mailto:${email}`}
+              className="hidden items-center gap-xs transition-colors hover:text-accent-lift focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus sm:inline-flex"
+            >
+              <Icon name="mail" size={12} />
+              <span className="max-w-[14rem] truncate">{email}</span>
+            </a>
+            <span className="hidden h-3 w-px bg-on-ground-rule md:inline" />
+            <LanguageToggle labels={labels} invert />
           </div>
         </Container>
       </div>
@@ -189,7 +198,7 @@ export function Header({
         <div className="flex items-center gap-sm md:gap-md">
           <Link
             href={localePath(lang, "/contact")}
-            className="hidden items-center gap-xs rounded-card bg-accent px-md py-xs text-xs font-medium text-accent-ink shadow-sm transition-all duration-200 hover:bg-accent-deep hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus sm:inline-flex"
+            className="hidden min-h-[44px] items-center gap-xs rounded-card bg-accent px-lg py-xs text-xs font-semibold uppercase tracking-wide text-accent-ink shadow-raised transition-all duration-200 hover:bg-accent-hover hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus sm:inline-flex"
           >
             <span>{labels.getInTouch}</span>
             <Icon name="arrow-right" size={14} />

@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { PracticeAreaCard } from "@/components/PracticeAreaCard";
+import { PracticeAreaTile } from "@/components/attorna/PracticeAreaTile";
 import { Container } from "@/components/ui/Container";
-import { Rule } from "@/components/ui/Rule";
 import { Section } from "@/components/ui/Section";
 import { practiceAreas, practiceCategories } from "@/lib/data/practice-areas";
 import { isLocale, type Locale } from "@/lib/i18n/config";
@@ -88,18 +87,16 @@ export default async function PracticeAreasPage({
               {categoryLabel(category, dict)}
             </h2>
 
-            <div className="mt-xl">
+            <div className="mt-xl grid gap-lg sm:grid-cols-2 lg:grid-cols-3">
               {members.map((area, position) => (
-                <PracticeAreaCard
+                <PracticeAreaTile
                   key={area.slug}
                   area={area}
                   lang={lang}
-                  ordinal={offset + position + 1}
-                  index={Math.min(position, 5)}
+                  index={offset + position}
                   learnMore={dict.common.learnMore}
                 />
               ))}
-              <Rule />
             </div>
           </Container>
         </Section>

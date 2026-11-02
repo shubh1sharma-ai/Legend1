@@ -1,0 +1,12 @@
+# Netlify — admin BO panel (apps/admin)
+# In Netlify UI: Base directory = apps/admin, Production branch = feat/attorna-demo7-ui
+
+[build]
+  command = "npm run build"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
+
+[build.environment]
+  NODE_VERSION = "20"
+  NPM_FLAGS = "--legacy-peer-deps"

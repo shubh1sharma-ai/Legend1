@@ -6,6 +6,10 @@ import { UPLOADS_DIR } from "../storage.js";
 
 export const publicRouter = Router();
 
+publicRouter.get("/health", (_req, res) => {
+  res.json({ ok: true });
+});
+
 function param(value: string | string[]): string {
   return Array.isArray(value) ? value[0] : value;
 }

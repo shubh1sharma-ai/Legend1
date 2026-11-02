@@ -1,0 +1,141 @@
+import Image from "next/image";
+import Link from "next/link";
+import { HeroMark } from "@/components/brand/HeroMark";
+import { Icon } from "@/components/ui/Icon";
+import { Container } from "@/components/ui/Container";
+import type { Site } from "@/lib/data/site";
+export function HomeHero({
+  site,
+  eyebrow,
+  title,
+  subheading,
+  extra,
+  primaryLabel,
+  primaryHref,
+  secondaryLabel,
+  secondaryHref,
+  yearsActive,
+}: {
+  site: Site;
+  eyebrow: string;
+  title: string;
+  subheading: string;
+  extra: string;
+  primaryLabel: string;
+  primaryHref: string;
+  secondaryLabel: string;
+  secondaryHref: string;
+  yearsActive: number;
+}) {
+  const headlineSize =
+    title.length <= 50 ? "text-display" : title.length <= 90 ? "text-display-s" : "text-3xl";
+
+  return (
+    <section className="on-dark-surface relative isolate min-h-[min(92vh,52rem)] overflow-hidden bg-ground text-on-ground">
+      {/* Layered atmosphere */}
+      <div
+        className="pointer-events-none absolute inset-0 opacity-40"
+        aria-hidden="true"
+        style={{
+          background:
+            "radial-gradient(ellipse 80% 60% at 70% 20%, oklch(52% 0.1 189 / 0.35), transparent 55%), radial-gradient(ellipse 50% 40% at 10% 80%, oklch(72% 0.115 188 / 0.2), transparent 50%)",
+        }}
+      />
+      <div
+        className="hero-grid pointer-events-none absolute inset-0 opacity-[0.12]"
+        aria-hidden="true"
+      />
+      <div
+        className="pointer-events-none absolute -right-[20%] top-[10%] h-[70%] w-[55%] rounded-full bg-accent/10 blur-3xl"
+        aria-hidden="true"
+      />
+
+      <Container className="relative flex min-h-[min(92vh,52rem)] flex-col justify-center py-20 lg:py-24">
+        <div className="grid items-center gap-2xl lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-4xl">
+          <div data-reveal style={{ "--i": 0 } as React.CSSProperties}>
+            <div className="inline-flex items-center gap-sm rounded-pill border border-on-ground-rule bg-ground-2/60 px-md py-2xs backdrop-blur-sm">
+              <span className="h-2 w-2 rounded-full bg-accent-lift" aria-hidden="true" />
+              <span className="font-outlier text-xs uppercase tracking-[0.18em] text-on-ground">
+                {eyebrow}
+              </span>
+            </div>
+
+            <h1
+              className={`mt-xl text-balance leading-[1.02] !text-on-ground opsz-display ${headlineSize}`}
+            >
+              {title}
+            </h1>
+
+            <p className="mt-lg max-w-[54ch] text-pretty text-md leading-relaxed !text-on-ground-2 md:text-lg">
+              {subheading} {extra}
+            </p>
+
+            <div className="mt-2xl flex flex-wrap items-center gap-md">
+              <Link
+                href={primaryHref}
+                className="inline-flex min-h-[48px] items-center justify-center gap-xs rounded-card bg-accent px-xl py-sm text-sm font-semibold text-accent-ink shadow-raised transition-[transform,background-color] duration-200 hover:bg-accent-hover hover:translate-y-[-1px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:translate-y-0"
+              >
+                {primaryLabel}
+                <Icon name="arrow-right" size={16} />
+              </Link>
+              <Link
+                href={secondaryHref}
+                className="inline-flex min-h-[48px] items-center gap-xs rounded-card border border-on-ground-rule px-lg py-sm text-sm font-medium text-on-ground transition-colors hover:border-accent-lift hover:text-accent-lift focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              >
+                {secondaryLabel}
+              </Link>
+            </div>
+
+            <div className="mt-2xl flex flex-wrap gap-lg border-t border-on-ground-rule pt-xl">
+              <div>
+                <p className="tnum font-display text-3xl text-on-ground opsz-display-s">
+                  {site.founded}
+                </p>
+                <p className="mt-2xs text-xs uppercase tracking-wide text-on-ground-2">Founded</p>
+              </div>
+              <div>
+                <p className="tnum font-display text-3xl text-on-ground opsz-display-s">
+                  {yearsActive}+
+                </p>
+                <p className="mt-2xs text-xs uppercase tracking-wide text-on-ground-2">Years</p>
+              </div>
+              <div className="min-w-0 flex-1 sm:max-w-[14rem]">
+                <p className="font-medium text-on-ground">{site.address.city}</p>
+                <p className="mt-2xs text-xs text-on-ground-2">Head office</p>
+              </div>
+            </div>
+          </div>
+
+          <div
+            className="relative hidden lg:block"
+            data-reveal
+            style={{ "--i": 1 } as React.CSSProperties}
+          >
+            <div className="relative mx-auto aspect-square max-w-[28rem]">
+              <div
+                className="absolute inset-4 rounded-card border border-on-ground-rule bg-ground-2/40 backdrop-blur-sm"
+                aria-hidden="true"
+              />
+              <HeroMark className="relative z-base mx-auto h-full w-full max-w-[22rem] p-xl" />
+              <div className="absolute -bottom-6 -left-6 max-w-[16rem] rounded-card border border-rule bg-paper p-lg shadow-raised">
+                <div className="flex items-center gap-sm">
+                  <Image src="/logo.png" alt="" width={40} height={42} className="h-9 w-auto" />
+                  <p className="text-sm font-medium leading-snug text-ink">{site.tagline}</p>
+                </div>
+                <a
+                  href={`tel:${site.phoneHref}`}
+                  className="mt-md inline-flex items-center gap-xs text-sm font-semibold text-accent-deep"
+                >
+                  <Icon name="phone" size={14} />
+                  <span className="tnum">{site.phone}</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </Container>
+
+      <div className="h-1.5 bg-gradient-to-r from-accent-deep via-accent-lift to-accent" aria-hidden="true" />
+    </section>
+  );
+}

@@ -33,7 +33,7 @@ export function PersonCard({
       href={localePath(lang, `/people/${person.slug}`)}
       data-reveal
       style={{ "--i": index } as React.CSSProperties}
-      className="group block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
+      className="group block overflow-hidden rounded-card border border-rule bg-paper transition-colors duration-200 hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
     >
       <div className="relative aspect-[3/4] w-full overflow-hidden bg-paper-2">
         {person.photoUrl ? (
@@ -50,9 +50,8 @@ export function PersonCard({
         )}
       </div>
 
-      <div className="mt-md h-px w-full bg-rule transition-colors duration-[220ms] ease-out group-hover:bg-accent" />
-
-      <h3 className="mt-md text-lg leading-snug opsz-display-s underline decoration-transparent decoration-1 underline-offset-[0.3em] transition-[text-decoration-color] duration-[120ms] ease-out group-hover:decoration-accent">
+      <div className="p-md">
+      <h3 className="text-lg leading-snug opsz-display-s underline decoration-transparent decoration-1 underline-offset-[0.3em] transition-[text-decoration-color] duration-[120ms] ease-out group-hover:decoration-accent">
         {person.name}
       </h3>
       <p className="mt-2xs text-sm text-ink-3">{person.title}</p>
@@ -65,6 +64,7 @@ export function PersonCard({
           className="transition-transform duration-[120ms] ease-out group-hover:translate-x-[3px] motion-reduce:group-hover:translate-x-0"
         />
       </span>
+      </div>
     </Link>
   );
 }
