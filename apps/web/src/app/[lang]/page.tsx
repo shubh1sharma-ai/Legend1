@@ -7,6 +7,7 @@ import { MetricsShowcase } from "@/components/attorna/MetricsShowcase";
 import { PracticeBento } from "@/components/attorna/PracticeBento";
 import { TestimonialShowcase } from "@/components/attorna/TestimonialShowcase";
 import { TrustStrip } from "@/components/attorna/TrustStrip";
+import { SitePhotoBackdrop } from "@/components/media/SitePhoto";
 import { PersonCard } from "@/components/PersonCard";
 import { TextAction } from "@/components/ui/Action";
 import { Container } from "@/components/ui/Container";
@@ -24,6 +25,7 @@ import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { localizePracticeAreas } from "@/lib/i18n/localize-practice";
 import { localePath } from "@/lib/i18n/path";
+import { homeAboutPanelPhoto, howWeWorkSectionPhoto } from "@/lib/site-images";
 
 export const revalidate = 60;
 
@@ -105,8 +107,11 @@ export default async function HomePage({
       />
 
       {hero.differentiators.length > 0 ? (
-        <Section pad="loose">
-          <Container>
+        <Section pad="loose" className="relative overflow-hidden">
+          <div className="pointer-events-none absolute inset-0">
+            <SitePhotoBackdrop photo={howWeWorkSectionPhoto} scrimClassName="bg-paper/90" />
+          </div>
+          <Container className="relative">
             <SectionHead
               align="center"
               eyebrow={dict.home.processEyebrow}
@@ -178,6 +183,8 @@ export default async function HomePage({
               style={{ "--i": 1 } as React.CSSProperties}
             >
               <div className="on-dark-surface relative overflow-hidden rounded-card bg-ground p-xl text-on-ground md:p-2xl">
+                <SitePhotoBackdrop photo={homeAboutPanelPhoto} scrimClassName="bg-ground/90" />
+                <div className="relative">
                 <p className="font-display text-xl leading-snug !text-on-ground opsz-display-s md:text-2xl">
                   {lang === "hi" ? dict.meta.defaultDescription : site.positioning}
                 </p>
@@ -198,6 +205,7 @@ export default async function HomePage({
                     {site.address.city} · Pan-India instructions
                   </li>
                 </ul>
+                </div>
               </div>
             </div>
           </div>

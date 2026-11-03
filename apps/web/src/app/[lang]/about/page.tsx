@@ -12,6 +12,7 @@ import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { localePath } from "@/lib/i18n/path";
 import { buildPageMetadata } from "@/lib/seo/metadata";
+import { pageHeaderPhotos } from "@/lib/site-images";
 
 export async function generateMetadata({
   params,
@@ -57,6 +58,7 @@ export default async function AboutPage({
         eyebrow={dict.about.eyebrow}
         title={dict.about.headline}
         lede={dict.about.lead}
+        backgroundPhoto={pageHeaderPhotos.about}
       />
 
       {/* ── Story — asymmetric prose ─────────────────────────────────── */}

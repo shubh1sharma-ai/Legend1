@@ -11,6 +11,7 @@ import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { shouldUnoptimizeImage } from "@/lib/media";
 import { buildPageMetadata } from "@/lib/seo/metadata";
+import { galleryFallbackPhotos, pageHeaderPhotos } from "@/lib/site-images";
 
 export const revalidate = 60;
 
@@ -66,6 +67,7 @@ export default async function GalleryPage({
         eyebrow={dict.gallery.eyebrow}
         title={dict.gallery.headline}
         lede={dict.gallery.lead}
+        backgroundPhoto={pageHeaderPhotos.gallery}
       />
 
       <Section>
@@ -74,14 +76,34 @@ export default async function GalleryPage({
             <>
               <p className="mb-xl max-w-[52ch] text-md text-ink-3">{dict.gallery.empty}</p>
               <div className="grid grid-cols-1 gap-lg sm:grid-cols-2 lg:grid-cols-3">
-                {Array.from({ length: 6 }, (_, index) => (
-                  <div key={index} className={index % 7 === 0 ? "sm:col-span-2" : ""}>
-                    <ImageSlot
-                      label={dict.gallery.slotLabel}
-                      ratio={index % 7 === 0 ? "16 / 9" : index % 5 === 2 ? "3 / 4" : "4 / 3"}
-                    />
-                  </div>
-                ))}
+                {galleryFallbackPhotos.map((photo, index) => {
+                  const spanClass = spanFor(index);
+                  const wide = spanClass.includes("col-span-2");
+                  return (
+                    <figure
+                      key={photo.src}
+                      data-reveal
+                      style={{ "--i": index % 4 } as React.CSSProperties}
+                      className={wide ? "sm:col-span-2" : ""}
+                    >
+                      <div className={`relative w-full overflow-hidden bg-paper-2 ${spanClass}`}>
+                        <Image
+                          src={photo.src}
+                          alt={photo.alt}
+                          fill
+                          className="object-cover"
+                          sizes={
+                            wide
+                              ? "(min-width: 640px) 66vw, 100vw"
+                              : "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                          }
+                          loading={index < 2 ? "eager" : "lazy"}
+                          priority={index === 0}
+                        />
+                      </div>
+                    </figure>
+                  );
+                })}
               </div>
             </>
           ) : (

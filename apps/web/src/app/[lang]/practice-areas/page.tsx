@@ -9,6 +9,7 @@ import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { categoryLabel, localizePracticeAreas } from "@/lib/i18n/localize-practice";
 import { buildPageMetadata } from "@/lib/seo/metadata";
+import { pageHeaderPhotos } from "@/lib/site-images";
 
 export async function generateMetadata({
   params,
@@ -74,6 +75,7 @@ export default async function PracticeAreasPage({
             {areas.length} {dict.nav.practiceAreas}
           </span>
         }
+        backgroundPhoto={pageHeaderPhotos["practice-areas"]}
       />
 
       {groups.map(({ category, members, offset }, categoryIndex) => (

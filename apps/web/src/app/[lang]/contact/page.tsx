@@ -10,6 +10,7 @@ import { getSite } from "@/lib/data/site";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { buildPageMetadata } from "@/lib/seo/metadata";
+import { pageHeaderPhotos } from "@/lib/site-images";
 
 export const revalidate = 60;
 
@@ -66,6 +67,7 @@ export default async function ContactPage({
         eyebrow={dict.contact.eyebrow}
         title={dict.contact.headline}
         lede={dict.contact.enquiryLead}
+        backgroundPhoto={pageHeaderPhotos.contact}
       />
 
       <Section>

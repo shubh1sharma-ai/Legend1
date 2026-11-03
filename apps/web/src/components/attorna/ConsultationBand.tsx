@@ -1,7 +1,9 @@
 import Link from "next/link";
+import { SitePhotoBackdrop } from "@/components/media/SitePhoto";
 import { Icon } from "@/components/ui/Icon";
 import { Container } from "@/components/ui/Container";
 import type { Site } from "@/lib/data/site";
+import { consultationBandPhoto } from "@/lib/site-images";
 import type { Locale } from "@/lib/i18n/config";
 import { localePath } from "@/lib/i18n/path";
 
@@ -24,8 +26,11 @@ export function ConsultationBand({
       : null;
 
   return (
-    <section className="on-dark-surface bg-ground text-on-ground-2">
-      <Container className="grid gap-2xl py-3xl lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-4xl">
+    <section className="on-dark-surface relative overflow-hidden bg-ground text-on-ground-2">
+      <div className="pointer-events-none absolute inset-0">
+        <SitePhotoBackdrop photo={consultationBandPhoto} scrimClassName="bg-ground/92" />
+      </div>
+      <Container className="relative grid gap-2xl py-3xl lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-4xl">
         <div>
           <h2 className="text-balance text-2xl leading-tight !text-on-ground opsz-display-s md:text-3xl">
             {title}

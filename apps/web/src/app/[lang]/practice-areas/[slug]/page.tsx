@@ -17,6 +17,7 @@ import {
 } from "@/lib/i18n/localize-practice";
 import { localePath } from "@/lib/i18n/path";
 import { buildPageMetadata } from "@/lib/seo/metadata";
+import { practiceAreaPhoto } from "@/lib/site-images";
 
 export function generateStaticParams() {
   return locales.flatMap((lang) =>
@@ -81,6 +82,7 @@ export default async function PracticeAreaPage({
             {dict.common.backTo.replace("{section}", dict.nav.practiceAreas)}
           </TextAction>
         }
+        backgroundPhoto={practiceAreaPhoto(base.slug)}
       />
 
       <Section>

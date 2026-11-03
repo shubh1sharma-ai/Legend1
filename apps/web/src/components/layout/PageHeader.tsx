@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
+import { SitePhotoBackdrop } from "@/components/media/SitePhoto";
 import { Container } from "@/components/ui/Container";
+import type { SitePhoto } from "@/lib/site-images";
 
 /**
  * Attorna-style inner page hero: dark band, display title, brass rule.
@@ -12,6 +14,7 @@ export function PageHeader({
   meta,
   aside,
   size = "default",
+  backgroundPhoto,
 }: {
   eyebrow?: string;
   title: string;
@@ -19,11 +22,18 @@ export function PageHeader({
   meta?: ReactNode;
   aside?: ReactNode;
   size?: "default" | "compact";
+  /** Optional stock header photography; layout unchanged (full-bleed under scrim). */
+  backgroundPhoto?: SitePhoto;
 }) {
   const large = size === "default";
 
   return (
     <header className="on-dark-surface relative overflow-hidden bg-ground text-on-ground">
+      {backgroundPhoto ? (
+        <div className="pointer-events-none absolute inset-0">
+          <SitePhotoBackdrop photo={backgroundPhoto} scrimClassName="bg-ground/88" />
+        </div>
+      ) : null}
       <div className="hero-grid pointer-events-none absolute inset-0 opacity-[0.15]" aria-hidden="true" />
       <div
         className="pointer-events-none absolute inset-0"

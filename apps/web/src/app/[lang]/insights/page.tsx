@@ -8,6 +8,7 @@ import { getInsights } from "@/lib/data/insights";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { buildPageMetadata } from "@/lib/seo/metadata";
+import { pageHeaderPhotos } from "@/lib/site-images";
 
 // Admin-managed content — rendered per-request so newly published articles
 // appear immediately without a rebuild.
@@ -53,6 +54,7 @@ export default async function InsightsPage({
             </span>
           ) : undefined
         }
+        backgroundPhoto={pageHeaderPhotos.insights}
       />
 
       <Section>
