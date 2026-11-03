@@ -1,12 +1,18 @@
 # Netlify — public site (apps/web)
-# In Netlify UI: Base directory = apps/web, Production branch = feat/attorna-demo7-ui
+#
+# Netlify UI settings:
+#   Base directory     = apps/web
+#   Publish directory  = LEAVE EMPTY (do not set to apps/web or ".")
+#   Branch             = feat/attorna-demo7-ui
+#
+# If UI still sets publish = base, the line below overrides so the Next.js plugin can run.
 
 [build]
   command = "npm run build"
+  publish = ".next"
 
 [[plugins]]
   package = "@netlify/plugin-nextjs"
 
 [build.environment]
   NODE_VERSION = "20"
-  NPM_FLAGS = "--legacy-peer-deps"
