@@ -52,9 +52,11 @@ export function Footer({
   return (
     <footer className="bg-ground text-on-ground-2">
       <Container className="grid gap-2xl py-3xl md:grid-cols-2 lg:grid-cols-4">
-        <div className="min-w-0">
-          <Logo inverted lang={lang} wordmark={wordmark} />
-          <p className="mt-lg max-w-xs text-pretty text-sm leading-relaxed">{site.positioning}</p>
+        <div className="min-w-0 w-full sm:max-w-md">
+          <Logo inverted lang={lang} wordmark={wordmark} layout="stacked" />
+          <p className="mt-lg w-full break-words text-base leading-relaxed text-on-ground-2">
+            {site.positioning}
+          </p>
           {socials.length > 0 ? (
             <div className="mt-lg flex items-center gap-sm">
               {socials.map(({ name, href }) => (
@@ -114,7 +116,7 @@ export function Footer({
 
         <div>
           <FooterHeading>{labels.office}</FooterHeading>
-          <address className="mt-md space-y-sm text-sm not-italic leading-relaxed">
+          <address className="mt-md space-y-sm break-words text-sm not-italic leading-relaxed">
             <p>
               {site.address.line1}
               {site.address.line2 ? <>, {site.address.line2}</> : null}

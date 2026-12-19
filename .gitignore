@@ -46,3 +46,4 @@ apps/api/storage/uploads/*
 
 # prisma generated client
 apps/api/src/generated/
+.neon

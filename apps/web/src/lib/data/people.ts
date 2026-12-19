@@ -9,6 +9,9 @@ export type Person = {
   group: PersonGroup;
   bio: string[];
   credentials?: string[];
+  email?: string | null;
+  phone?: string | null;
+  phoneHref?: string | null;
   photoUrl?: string | null;
 };
 

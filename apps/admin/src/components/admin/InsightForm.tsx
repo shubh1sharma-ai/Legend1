@@ -1,6 +1,7 @@
 "use client";
 
 import { ImageField } from "@/components/admin/ImageField";
+import { RichTextEditor } from "@/components/admin/RichTextEditor";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Field, FieldSet, FormActions, INPUT_SIZED } from "@/components/ui/Field";
 import { Switch } from "@/components/ui/Switch";
@@ -93,17 +94,11 @@ export function InsightForm({
         </Field>
       </FieldSet>
 
-      <FieldSet legend="Body" description="Separate paragraphs with a blank line.">
-        <Field label="Body" htmlFor="body" required>
-          <textarea
-            id="body"
-            name="body"
-            rows={16}
-            required
-            defaultValue={initialValues?.body}
-            className={`${INPUT_SIZED} resize-y font-outlier text-sm leading-relaxed`}
-          />
-        </Field>
+      <FieldSet
+        legend="Body"
+        description="Write the article below. Use Left, Center, Right, or Justify for paragraph alignment on the public site."
+      >
+        <RichTextEditor name="body" defaultValue={initialValues?.body ?? ""} />
       </FieldSet>
 
       <FieldSet

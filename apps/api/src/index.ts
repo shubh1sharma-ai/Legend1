@@ -14,11 +14,26 @@ const origins = (process.env.CORS_ORIGINS ?? "http://localhost:3000,http://local
   .map((o) => o.trim())
   .filter(Boolean);
 
+/** Vercel “Visit” links use deployment URLs under the same project name prefix. */
+const LEGEND1_VERCEL_ORIGIN = /^https:\/\/legend1-[a-z0-9-]+\.vercel\.app$/i;
+
+function isAllowedCorsOrigin(origin: string | undefined): boolean {
+  if (!origin) return true;
+  if (origins.includes(origin)) return true;
+  return LEGEND1_VERCEL_ORIGIN.test(origin);
+}
+
 app.disable("x-powered-by");
 app.use(securityHeaders);
 app.use(
   cors({
-    origin: origins,
+    origin(origin, callback) {
+      if (isAllowedCorsOrigin(origin)) {
+        callback(null, origin ?? true);
+      } else {
+        callback(null, false);
+      }
+    },
     credentials: true,
   })
 );

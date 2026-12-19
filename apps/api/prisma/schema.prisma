@@ -42,6 +42,9 @@ model Person {
   group        PersonGroup
   bio          String[]
   credentials  String[]
+  email        String?
+  phone        String?
+  phoneHref    String?
   photoUrl     String?
   displayOrder Int         @default(0)
   createdAt    DateTime    @default(now())

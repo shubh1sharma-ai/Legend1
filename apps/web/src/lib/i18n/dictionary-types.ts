@@ -19,6 +19,16 @@ export type Dictionary = {
     terms: string;
     disclaimer: string;
   };
+  navMenu: {
+    about: string;
+    people: string;
+    clients: string;
+    testimonials: string;
+    notableMatters: string;
+    gallery: string;
+    insights: string;
+    careers: string;
+  };
   common: {
     getInTouch: string;
     contactUs: string;

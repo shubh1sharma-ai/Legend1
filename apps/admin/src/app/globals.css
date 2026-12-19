@@ -316,3 +316,22 @@ h3 {
     animation: none;
   }
 }
+
+/* TipTap insight body */
+.prose-admin p + p,
+.prose-admin h2 + *,
+.prose-admin ul + * {
+  margin-top: var(--space-md);
+}
+.prose-admin ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+}
+.prose-admin h2 {
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+.prose-admin h3 {
+  font-size: var(--text-md);
+  font-weight: 600;
+}

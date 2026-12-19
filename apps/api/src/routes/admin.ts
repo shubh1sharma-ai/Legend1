@@ -32,7 +32,17 @@ function parseCsv(value: unknown): string[] {
   return String(value ?? "")
     .split(",")
     .map((item) => item.trim())
-    .filter(Boolean);
+    .filter((item) => Boolean(item) && item !== "()" && !/^\(\s*\)$/.test(item));
+}
+
+function optionalString(value: unknown): string | null {
+  const trimmed = String(value ?? "").trim();
+  return trimmed || null;
+}
+
+function richTextHasContent(value: unknown): boolean {
+  const raw = String(value ?? "");
+  return raw.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().length > 0;
 }
 
 function asBool(value: unknown) {
@@ -41,8 +51,7 @@ function asBool(value: unknown) {
 
 async function deleteStoredUrl(url: string | null | undefined) {
   if (!url) return;
-  const key = url.split("/").pop();
-  if (key) await storage.delete(key);
+  await storage.delete(url);
 }
 
 // --- Dashboard ---
@@ -122,6 +131,9 @@ adminRouter.post("/people", upload.single("photo"), async (req, res) => {
         group,
         bio: parseLines(req.body.bio),
         credentials: parseCsv(req.body.credentials),
+        email: optionalString(req.body.email),
+        phone: optionalString(req.body.phone),
+        phoneHref: optionalString(req.body.phoneHref),
         photoUrl,
         displayOrder: Number(req.body.displayOrder ?? 0),
       },
@@ -175,6 +187,9 @@ adminRouter.put("/people/:id", upload.single("photo"), async (req, res) => {
         group,
         bio: parseLines(req.body.bio),
         credentials: parseCsv(req.body.credentials),
+        email: optionalString(req.body.email),
+        phone: optionalString(req.body.phone),
+        phoneHref: optionalString(req.body.phoneHref),
         photoUrl,
         displayOrder: Number(req.body.displayOrder ?? 0),
       },
@@ -218,7 +233,7 @@ adminRouter.post("/insights", upload.single("cover"), async (req, res) => {
     req.body.published === "true" ||
     req.body.published === true;
 
-  if (!slug || !title || !category || !summary || !body) {
+  if (!slug || !title || !category || !summary || !richTextHasContent(body)) {
     res.status(400).json({ error: "All fields except the cover image are required." });
     return;
   }
@@ -269,7 +284,7 @@ adminRouter.put("/insights/:id", upload.single("cover"), async (req, res) => {
     req.body.published === "true" ||
     req.body.published === true;
 
-  if (!slug || !title || !category || !summary || !body) {
+  if (!slug || !title || !category || !summary || !richTextHasContent(body)) {
     res.status(400).json({ error: "All fields except the cover image are required." });
     return;
   }

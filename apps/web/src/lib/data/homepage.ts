@@ -15,7 +15,7 @@ export type HomepageContent = {
 const defaults: HomepageContent = {
   heroTagline: "Redefining Legal Assistance.",
   heroSubheading:
-    "A Delhi-headquartered corporate law firm advising Indian and international businesses on transactions, regulation, and disputes.",
+    "Indo Legal Services is a New Delhi–based corporate law firm. We advise Indian and international businesses on transactions, regulatory compliance, and commercial disputes.",
   heroPrimaryCtaLabel: "Explore Practice Areas",
   heroPrimaryCtaHref: "/practice-areas",
   heroSecondaryCtaLabel: "Speak to Our Team",

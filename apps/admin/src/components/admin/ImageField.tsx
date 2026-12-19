@@ -187,6 +187,9 @@ export function ImageField({
                   ? "Leave empty to keep the current image."
                   : "PNG, JPEG, or WebP.")}
           </p>
+          <p className="mt-2xs text-xs text-ink-3">
+            The public website picks up new images within about 60 seconds after you save.
+          </p>
 
           {/* Only present while marked, so an untouched form posts nothing extra. */}
           {markedForRemoval ? (

@@ -454,7 +454,10 @@ html.js [data-rule-draw][data-shown="true"] {
 .trust-marquee-track {
   display: flex;
   width: max-content;
-  animation: trust-scroll 45s linear infinite;
+  flex-wrap: nowrap;
+  gap: var(--space-lg);
+  animation: trust-scroll 40s linear infinite;
+  will-change: transform;
 }
 
 .trust-marquee:hover .trust-marquee-track {

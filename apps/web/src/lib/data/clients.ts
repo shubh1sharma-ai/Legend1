@@ -1,4 +1,4 @@
-import { apiGet } from "@/lib/api";
+import { apiGet, mediaUrl } from "@/lib/api";
 import { getSite } from "@/lib/data/site";
 
 export type Client = {
@@ -12,7 +12,12 @@ export type Client = {
 
 export async function getClients(): Promise<Client[]> {
   try {
-    return await apiGet<Client[]>("/api/clients");
+    const rows = await apiGet<Client[]>("/api/clients");
+    return rows.map((c) => ({
+      ...c,
+      // DB stores `/api/uploads/...` or a Blob HTTPS URL — always absolutise for the web app.
+      logoUrl: mediaUrl(c.logoUrl),
+    }));
   } catch {
     return [];
   }

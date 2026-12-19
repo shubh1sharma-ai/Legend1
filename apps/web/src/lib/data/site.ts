@@ -34,7 +34,7 @@ export const siteDefaults: Site = {
   shortName: "ILS",
   tagline: "Redefining Legal Assistance.",
   positioning:
-    "A Delhi-headquartered corporate law firm advising Indian and international businesses on transactions, regulation, and disputes.",
+    "Indo Legal Services is a New Delhi–based corporate law firm. We advise Indian and international businesses on transactions, regulatory compliance, and commercial disputes.",
   founded: 2013,
   phone: "+91 98714 33339",
   phoneHref: "+919871433339",

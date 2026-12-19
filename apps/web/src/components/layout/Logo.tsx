@@ -16,18 +16,26 @@ export function Logo({
   lang = "en",
   wordmark = "Indo Legal Services",
   size = "default",
+  layout = "inline",
 }: {
   inverted?: boolean;
   showWordmark?: boolean;
   lang?: Locale;
   wordmark?: string;
   size?: "default" | "mast";
+  /** Stacked lockup for footer / narrow columns — prevents crushed text beside the mark. */
+  layout?: "inline" | "stacked";
 }) {
+  const lockupClass =
+    layout === "stacked"
+      ? "group flex w-full max-w-md flex-col items-start gap-md rounded-[1px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
+      : "group inline-flex items-center gap-sm md:gap-md rounded-[1px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus";
+
   return (
     <Link
       href={localePath(lang)}
       aria-label={`${wordmark} — home`}
-      className="group inline-flex items-center gap-sm md:gap-md rounded-[1px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
+      className={lockupClass}
     >
       <Image
         src={inverted ? "/logo-on-dark.png" : "/logo.png"}
@@ -35,13 +43,15 @@ export function Logo({
         width={40}
         height={43}
         priority
-        className="h-8 w-auto md:h-9 transition-transform duration-200 group-hover:scale-[1.03]"
+        className="h-8 w-auto shrink-0 md:h-9 transition-transform duration-200 group-hover:scale-[1.03]"
       />
       {showWordmark ? (
         <span
-          className={`font-display font-medium leading-none tracking-[-0.02em] text-lg sm:text-xl md:text-2xl ${
-            inverted ? "text-on-ground" : "text-ink"
-          }`}
+          className={`min-w-0 max-w-full break-words font-display font-medium leading-tight tracking-[-0.02em] ${
+            layout === "stacked"
+              ? "text-2xl sm:text-3xl"
+              : "text-lg leading-none sm:text-xl md:text-2xl"
+          } ${inverted ? "text-on-ground" : "text-ink"}`}
         >
           {wordmark}
         </span>

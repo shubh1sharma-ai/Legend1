@@ -10,6 +10,7 @@ import { isLocale, locales, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { localizePracticeAreas } from "@/lib/i18n/localize-practice";
 import { getFooterNav, getLegalNav, getPrimaryNav } from "@/lib/i18n/nav";
+import { getNavMenuLinks } from "@/lib/i18n/nav-menus";
 import { organizationJsonLd } from "@/lib/seo/json-ld";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 
@@ -68,7 +69,10 @@ export default async function LangLayout({
         email={site.email}
         city={site.address.city}
         nav={getPrimaryNav(lang, dict)}
-        allNav={getFooterNav(lang, dict)}
+        navMenus={{
+          about: getNavMenuLinks(lang, dict, "about"),
+          insights: getNavMenuLinks(lang, dict, "insights"),
+        }}
         wordmark={dict.meta.siteName}
         practiceAreas={areas.map((area) => ({
           slug: area.slug,
@@ -86,6 +90,7 @@ export default async function LangLayout({
           corporate: dict.practiceAreas.corporate,
           disputes: dict.practiceAreas.disputes,
           established: dict.common.established.replace("{founded}", String(site.founded)),
+          pagesInSection: "Pages in this section",
         }}
       />
       <main className="flex-1">

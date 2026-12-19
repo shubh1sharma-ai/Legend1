@@ -1,8 +1,7 @@
+/** Vercel may define empty env keys; treat those like unset so `new URL()` does not throw at build. */
 export function getSiteUrl() {
-  return (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(
-    /\/$/,
-    ""
-  );
+  const raw = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  return (raw || "http://localhost:3000").replace(/\/$/, "");
 }
 
 export function absoluteUrl(path = "/") {

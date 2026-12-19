@@ -105,7 +105,7 @@ export function SettingsForm({ initialValues }: { initialValues: SettingsValues 
     >
       <FieldSet
         legend="Contact"
-        description="Appears in the footer of every page and on the contact page."
+        description="Used in the site header bar, footer on every page, Contact page, and as the fallback on lawyer profiles when their personal contact fields are blank."
         className="border-t-0 pt-0"
       >
         <div className="grid gap-lg sm:grid-cols-2">
@@ -141,10 +141,15 @@ export function SettingsForm({ initialValues }: { initialValues: SettingsValues 
             name="email"
             type="email"
             required
+            inputMode="email"
+            autoComplete="email"
             defaultValue={initialValues.email}
             className={INPUT_SIZED}
           />
         </Field>
+        <p className="text-xs text-ink-3">
+          After saving, the public site reflects these details within about 60 seconds.
+        </p>
       </FieldSet>
 
       <FieldSet legend="Office" description="Also used for the map on the contact page.">

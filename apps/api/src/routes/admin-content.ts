@@ -38,8 +38,7 @@ async function saveUpload(file: Express.Multer.File) {
 
 async function deleteStoredUrl(url: string | null | undefined) {
   if (!url) return;
-  const key = url.split("/").pop();
-  if (key) await storage.delete(key);
+  await storage.delete(url);
 }
 
 // --- Dashboard extras (merged by caller if needed) ---
@@ -143,6 +142,15 @@ contentAdminRouter.put("/homepage", async (req, res) => {
 // --- Metrics ---
 contentAdminRouter.get("/metrics", async (_req, res) => {
   res.json(await prisma.siteMetric.findMany({ orderBy: { displayOrder: "asc" } }));
+});
+
+contentAdminRouter.get("/metrics/:id", async (req, res) => {
+  const metric = await prisma.siteMetric.findUnique({ where: { id: param(req.params.id) } });
+  if (!metric) {
+    res.status(404).json({ error: "Not found" });
+    return;
+  }
+  res.json(metric);
 });
 
 contentAdminRouter.post("/metrics", async (req, res) => {

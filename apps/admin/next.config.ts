@@ -3,7 +3,7 @@ import { buildSecurityHeaders } from "./src/lib/security-headers";
 
 import path from "path";
 
-const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
+const apiUrl = process.env.NEXT_PUBLIC_API_URL?.trim() || "http://localhost:4000";
 const apiHost = new URL(apiUrl).hostname;
 
 const nextConfig: NextConfig = {

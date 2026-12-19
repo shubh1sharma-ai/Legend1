@@ -116,15 +116,23 @@ export default async function PersonPage({
               ) : null}
 
               <SideNote title={dict.people.contact}>
-                <p className="mb-md">
+                <p className="mb-md break-words">
                   {site.address.city}, {site.address.country}
                 </p>
-                <div className="grid justify-items-start gap-sm">
-                  <SideNoteLink href={`mailto:${site.email}`} icon="mail">
-                    {site.email}
+                <div className="grid min-w-0 justify-items-start gap-sm">
+                  <SideNoteLink
+                    href={`mailto:${person.email?.trim() || site.email}`}
+                    icon="mail"
+                  >
+                    <span className="break-all">{person.email?.trim() || site.email}</span>
                   </SideNoteLink>
-                  <SideNoteLink href={`tel:${site.phoneHref}`} icon="phone">
-                    <span className="tnum">{site.phone}</span>
+                  <SideNoteLink
+                    href={`tel:${person.phoneHref?.trim() || site.phoneHref}`}
+                    icon="phone"
+                  >
+                    <span className="tnum break-words">
+                      {person.phone?.trim() || site.phone}
+                    </span>
                   </SideNoteLink>
                 </div>
               </SideNote>

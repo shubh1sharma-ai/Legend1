@@ -52,7 +52,7 @@ export function HomeHero({
 
       <Container className="relative flex min-h-[min(92vh,52rem)] flex-col justify-center py-20 lg:py-24">
         <div className="grid items-center gap-2xl lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-4xl">
-          <div data-reveal style={{ "--i": 0 } as React.CSSProperties}>
+          <div className="min-w-0" data-reveal style={{ "--i": 0 } as React.CSSProperties}>
             <div className="inline-flex items-center gap-sm rounded-pill border border-on-ground-rule bg-ground-2/60 px-md py-2xs backdrop-blur-sm">
               <span className="h-2 w-2 rounded-full bg-accent-lift" aria-hidden="true" />
               <span className="font-outlier text-xs uppercase tracking-[0.18em] text-on-ground">
@@ -61,13 +61,16 @@ export function HomeHero({
             </div>
 
             <h1
-              className={`mt-xl text-balance leading-[1.02] !text-on-ground opsz-display ${headlineSize}`}
+              className={`mt-xl break-words text-balance leading-[1.02] !text-on-ground opsz-display ${headlineSize}`}
             >
               {title}
             </h1>
 
-            <p className="mt-lg max-w-[54ch] text-pretty text-md leading-relaxed !text-on-ground-2 md:text-lg">
-              {subheading} {extra}
+            <p className="mt-lg w-full max-w-xl break-words text-md leading-relaxed !text-on-ground-2 md:text-lg">
+              {subheading}
+            </p>
+            <p className="mt-md w-full max-w-xl text-sm leading-relaxed !text-on-ground-2/90 md:text-md">
+              {extra}
             </p>
 
             <div className="mt-2xl flex flex-wrap items-center gap-md">

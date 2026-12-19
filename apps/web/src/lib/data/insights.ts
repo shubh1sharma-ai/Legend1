@@ -6,7 +6,8 @@ export type Insight = {
   category: string;
   date: string;
   summary: string;
-  body: string[];
+  body: string[] | string;
+  bodyFormat?: "plain" | "html";
   coverImageUrl?: string | null;
 };
 

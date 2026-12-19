@@ -13,6 +13,9 @@ export type PersonFormValues = {
   group: "LEADERSHIP" | "ADVISORY_BOARD" | "TEAM";
   bio: string[];
   credentials: string[];
+  email?: string | null;
+  phone?: string | null;
+  phoneHref?: string | null;
   photoUrl: string | null;
   displayOrder: number;
 };
@@ -130,15 +133,54 @@ export function PersonForm({
         <Field
           label="Credentials"
           htmlFor="credentials"
-          hint="Comma-separated. Listed in the profile's margin."
+          hint="Comma-separated degrees, bar admissions, or affiliations. Shown on the public profile when filled."
         >
           <input
             id="credentials"
             name="credentials"
             defaultValue={initialValues?.credentials.join(", ")}
+            placeholder="e.g. B.A. LL.B. (Hons.), Advocate, Supreme Court of India"
             className={INPUT_SIZED}
           />
         </Field>
+      </FieldSet>
+
+      <FieldSet
+        legend="Contact"
+        description="Optional. Leave blank to show the firm phone and email from Settings on this person's profile."
+      >
+        <Field label="Email" htmlFor="email">
+          <input
+            id="email"
+            name="email"
+            type="email"
+            defaultValue={initialValues?.email ?? ""}
+            placeholder="lawyer@indolegalservices.com"
+            className={INPUT_SIZED}
+          />
+        </Field>
+        <div className="grid gap-lg sm:grid-cols-2">
+          <Field label="Phone (as displayed)" htmlFor="phone">
+            <input
+              id="phone"
+              name="phone"
+              defaultValue={initialValues?.phone ?? ""}
+              className={`${INPUT_SIZED} tnum`}
+            />
+          </Field>
+          <Field
+            label="Phone (dial value)"
+            htmlFor="phoneHref"
+            hint="Digits only, with country code — used for tap-to-call links."
+          >
+            <input
+              id="phoneHref"
+              name="phoneHref"
+              defaultValue={initialValues?.phoneHref ?? ""}
+              className={`${INPUT_SIZED} tnum font-outlier`}
+            />
+          </Field>
+        </div>
       </FieldSet>
 
       <FieldSet

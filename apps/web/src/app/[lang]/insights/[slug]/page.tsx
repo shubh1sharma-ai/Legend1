@@ -17,6 +17,7 @@ import { shouldUnoptimizeImage } from "@/lib/media";
 import { articleJsonLd } from "@/lib/seo/json-ld";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import { absoluteUrl } from "@/lib/seo/site-url";
+import { sanitizeInsightHtml } from "@/lib/sanitize-insight-html";
 
 export const revalidate = 60;
 
@@ -123,10 +124,19 @@ export default async function InsightPage({
               </div>
             </figure>
 
-            <div className="prose-doc">
-              {insight.body.map((paragraph, index) => (
-                <p key={index}>{paragraph}</p>
-              ))}
+            <div className="prose-doc min-w-0 break-words">
+              {insight.bodyFormat === "html" && typeof insight.body === "string" ? (
+                <div
+                  // eslint-disable-next-line react/no-danger
+                  dangerouslySetInnerHTML={{
+                    __html: sanitizeInsightHtml(insight.body),
+                  }}
+                />
+              ) : (
+                (Array.isArray(insight.body) ? insight.body : [insight.body]).map(
+                  (paragraph, index) => <p key={index}>{paragraph}</p>
+                )
+              )}
             </div>
 
             <div className="mt-2xl">

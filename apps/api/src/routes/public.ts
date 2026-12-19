@@ -28,17 +28,30 @@ function toPublicPerson(record: {
   group: keyof typeof GROUP_LABELS;
   bio: string[];
   credentials: string[];
+  email: string | null;
+  phone: string | null;
+  phoneHref: string | null;
   photoUrl: string | null;
 }) {
+  const credentials = record.credentials.filter(
+    (item) => item.trim() && item !== "()" && !/^\(\s*\)$/.test(item.trim())
+  );
   return {
     slug: record.slug,
     name: record.name,
     title: record.title,
     group: GROUP_LABELS[record.group],
     bio: record.bio,
-    credentials: record.credentials,
+    credentials,
+    email: record.email,
+    phone: record.phone,
+    phoneHref: record.phoneHref,
     photoUrl: record.photoUrl,
   };
+}
+
+function bodyLooksLikeHtml(body: string) {
+  return /<[a-z][\s\S]*>/i.test(body.trim());
 }
 
 function toPublicInsight(record: {
@@ -51,13 +64,16 @@ function toPublicInsight(record: {
   publishedAt: Date | null;
   createdAt: Date;
 }) {
+  const raw = record.body.trim();
+  const html = bodyLooksLikeHtml(raw);
   return {
     slug: record.slug,
     title: record.title,
     category: record.category,
     date: (record.publishedAt ?? record.createdAt).toISOString(),
     summary: record.summary,
-    body: record.body.split("\n\n").filter(Boolean),
+    body: html ? raw : raw.split("\n\n").filter(Boolean),
+    bodyFormat: html ? ("html" as const) : ("plain" as const),
     coverImageUrl: record.coverImageUrl,
   };
 }
@@ -203,6 +219,14 @@ const CONTENT_TYPES: Record<string, string> = {
   ".svg": "image/svg+xml",
 };
 
+const SEED_CLIENT_PLACEHOLDER_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="120" viewBox="0 0 240 120"><rect width="240" height="120" fill="#e8ecec"/><text x="120" y="66" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" fill="#789088">Logo</text></svg>`;
+
+function seedPlaceholderSvg(key: string): string | null {
+  if (/^client-placeholder-\d+\.svg$/i.test(key)) return SEED_CLIENT_PLACEHOLDER_SVG;
+  if (/^gallery-placeholder-\d+\.svg$/i.test(key)) return SEED_CLIENT_PLACEHOLDER_SVG;
+  return null;
+}
+
 publicRouter.get("/uploads/:key", async (req, res) => {
   const key = param(req.params.key);
   if (!key || key.includes("/") || key.includes("..")) {
@@ -221,6 +245,13 @@ publicRouter.get("/uploads/:key", async (req, res) => {
     res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
     res.send(file);
   } catch {
+    const fallback = seedPlaceholderSvg(key);
+    if (fallback) {
+      res.setHeader("Content-Type", "image/svg+xml");
+      res.setHeader("Cache-Control", "public, max-age=300");
+      res.send(fallback);
+      return;
+    }
     res.status(404).json({ error: "Not found" });
   }
 });

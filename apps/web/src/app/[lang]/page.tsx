@@ -185,7 +185,7 @@ export default async function HomePage({
               <div className="on-dark-surface relative overflow-hidden rounded-card bg-ground p-xl text-on-ground md:p-2xl">
                 <SitePhotoBackdrop photo={homeAboutPanelPhoto} scrimClassName="bg-ground/90" />
                 <div className="relative">
-                <p className="font-display text-xl leading-snug !text-on-ground opsz-display-s md:text-2xl">
+                <p className="w-full max-w-xl text-base leading-relaxed !text-on-ground md:text-lg">
                   {lang === "hi" ? dict.meta.defaultDescription : site.positioning}
                 </p>
                 <div className="mt-xl">

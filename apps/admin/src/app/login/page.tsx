@@ -44,7 +44,12 @@ export default function AdminLoginPage() {
       router.replace("/");
     } catch (err) {
       setState("error");
-      setError(err instanceof Error ? err.message : "Login failed");
+      const raw = err instanceof Error ? err.message : "Login failed";
+      const hint =
+        raw === "Failed to fetch"
+          ? "Cannot reach the API (CORS or wrong NEXT_PUBLIC_API_URL). Open admin at https://legend1-ck7y.vercel.app, confirm API health in the browser, then hard-refresh."
+          : raw;
+      setError(hint);
       window.setTimeout(() => setState("idle"), 1200);
     }
   }
