@@ -40,15 +40,23 @@ export async function apiFetch<T>(
   }
 
   const res = await fetch(`${API_URL}${path}`, { ...options, headers });
+  const data = await res.json().catch(() => ({}));
+
   if (res.status === 401) {
-    clearToken();
-    if (typeof window !== "undefined" && !window.location.pathname.startsWith("/login")) {
-      window.location.href = "/login";
+    const message =
+      typeof data?.error === "string" ? data.error : "Unauthorized";
+    const isLoginAttempt = path.endsWith("/auth/login");
+
+    if (!isLoginAttempt) {
+      clearToken();
+      if (typeof window !== "undefined" && !window.location.pathname.startsWith("/login")) {
+        window.location.href = "/login";
+      }
+      throw new Error("Unauthorized");
     }
-    throw new Error("Unauthorized");
+    throw new Error(message);
   }
   if (res.status === 204) return undefined as T;
-  const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     throw new Error(data.error || `Request failed (${res.status})`);
   }

@@ -47,8 +47,10 @@ export default function AdminLoginPage() {
       const raw = err instanceof Error ? err.message : "Login failed";
       const hint =
         raw === "Failed to fetch"
-          ? "Cannot reach the API (CORS or wrong NEXT_PUBLIC_API_URL). Open admin at https://legend1-ck7y.vercel.app, confirm API health in the browser, then hard-refresh."
-          : raw;
+          ? "Cannot reach the API (CORS or wrong NEXT_PUBLIC_API_URL). Use https://legend1-ck7y.vercel.app, open API /api/health in the browser, then hard-refresh."
+          : raw === "Invalid email or password."
+            ? "Invalid email or password. The password must match ADMIN_SEED_PASSWORD on the API (Vercel → legend1-phi → Environment Variables). After changing it, run db:seed against production Neon to update the database."
+            : raw;
       setError(hint);
       window.setTimeout(() => setState("idle"), 1200);
     }
