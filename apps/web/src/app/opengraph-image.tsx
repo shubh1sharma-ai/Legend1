@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 
-export const runtime = "edge";
+/** Node runtime — Edge bundle for `next/og` exceeds Vercel Hobby 1 MB limit. */
+export const runtime = "nodejs";
 export const alt = "Indo Legal Services";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
