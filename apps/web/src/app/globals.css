@@ -234,9 +234,7 @@ h4 {
   letter-spacing: var(--display-tracking);
   line-height: 1.08;
   color: var(--color-ink);
-  /* long practice-area names must break rather than push the page sideways */
-  overflow-wrap: anywhere;
-  min-width: 0;
+  overflow-wrap: break-word;
 }
 
 /* Dark bands (hero, page headers) — global h* color must not override utilities */

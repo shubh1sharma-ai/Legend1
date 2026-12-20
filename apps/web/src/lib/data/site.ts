@@ -1,4 +1,5 @@
 import { apiGetOrNull } from "@/lib/api";
+import { normalizeInlineCopy } from "@/lib/normalize-copy";
 
 export type SiteHour = { days: string; time: string };
 export type SiteSocial = {
@@ -114,8 +115,8 @@ export async function getSite(): Promise<Site> {
       : {}),
     ...(homepage
       ? {
-          tagline: homepage.heroTagline,
-          positioning: homepage.heroSubheading,
+          tagline: normalizeInlineCopy(homepage.heroTagline),
+          positioning: normalizeInlineCopy(homepage.heroSubheading),
         }
       : {}),
   };

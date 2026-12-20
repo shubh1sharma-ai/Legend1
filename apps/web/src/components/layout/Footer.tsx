@@ -52,9 +52,9 @@ export function Footer({
   return (
     <footer className="bg-ground text-on-ground-2">
       <Container className="grid gap-2xl py-3xl md:grid-cols-2 lg:grid-cols-4">
-        <div className="min-w-0 w-full sm:max-w-md">
+        <div className="w-full min-w-[min(100%,18rem)] lg:max-w-sm">
           <Logo inverted lang={lang} wordmark={wordmark} layout="stacked" />
-          <p className="mt-lg w-full break-words text-base leading-relaxed text-on-ground-2">
+          <p className="mt-lg max-w-prose text-pretty text-base leading-relaxed text-on-ground-2">
             {site.positioning}
           </p>
           {socials.length > 0 ? (
@@ -135,7 +135,7 @@ export function Footer({
             </a>
             <a
               href={`mailto:${site.email}`}
-              className="block break-all transition-colors hover:text-accent-lift"
+              className="block break-words transition-colors hover:text-accent-lift"
             >
               {site.email}
             </a>

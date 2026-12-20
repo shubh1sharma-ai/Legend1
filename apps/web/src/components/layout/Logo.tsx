@@ -5,10 +5,6 @@ import { localePath } from "@/lib/i18n/path";
 
 /**
  * The masthead lockup: the real mark plus the firm's name set in Fraunces.
- *
- * The mark is the supplied PNG, not a hand-redrawn SVG — a subtly wrong version
- * of a firm's identity is worse than no redraw at all. The decorative 3D
- * composition in the hero is a separate, clearly abstract piece.
  */
 export function Logo({
   inverted = false,
@@ -23,13 +19,18 @@ export function Logo({
   lang?: Locale;
   wordmark?: string;
   size?: "default" | "mast";
-  /** Stacked lockup for footer / narrow columns — prevents crushed text beside the mark. */
+  /** Stacked lockup for footer — mark above name on two lines, full column width. */
   layout?: "inline" | "stacked";
 }) {
   const lockupClass =
     layout === "stacked"
-      ? "group flex w-full max-w-md flex-col items-start gap-md rounded-[1px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
-      : "group inline-flex items-center gap-sm md:gap-md rounded-[1px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus";
+      ? "group flex w-full flex-col items-stretch gap-md rounded-[1px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
+      : "group inline-flex max-w-full items-center gap-sm md:gap-md rounded-[1px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus";
+
+  const wordmarkClass =
+    layout === "stacked"
+      ? "block w-full text-2xl leading-tight sm:text-3xl"
+      : "hidden text-lg leading-none sm:inline sm:text-xl md:text-2xl";
 
   return (
     <Link
@@ -42,16 +43,14 @@ export function Logo({
         alt=""
         width={40}
         height={43}
-        priority
-        className="h-8 w-auto shrink-0 md:h-9 transition-transform duration-200 group-hover:scale-[1.03]"
+        priority={size === "default"}
+        className="h-8 w-auto shrink-0 self-start md:h-9 transition-transform duration-200 group-hover:scale-[1.03]"
       />
       {showWordmark ? (
         <span
-          className={`min-w-0 max-w-full break-words font-display font-medium leading-tight tracking-[-0.02em] ${
-            layout === "stacked"
-              ? "text-2xl sm:text-3xl"
-              : "text-lg leading-none sm:text-xl md:text-2xl"
-          } ${inverted ? "text-on-ground" : "text-ink"}`}
+          className={`font-display font-medium tracking-[-0.02em] ${wordmarkClass} ${
+            inverted ? "text-on-ground" : "text-ink"
+          }`}
         >
           {wordmark}
         </span>

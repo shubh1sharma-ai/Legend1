@@ -136,7 +136,7 @@ export function Header({
 
       <div ref={shellRef} onMouseLeave={() => setOpenMenu(null)}>
         <Container className="relative flex h-16 min-w-0 items-center justify-between gap-md lg:gap-xl py-xs">
-          <div className="min-w-0 shrink">
+          <div className="shrink-0">
             <Logo lang={lang} wordmark={wordmark} size="default" />
           </div>
 

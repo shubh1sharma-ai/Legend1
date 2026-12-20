@@ -1,4 +1,5 @@
 import { apiGetOrNull } from "@/lib/api";
+import { normalizeInlineCopy } from "@/lib/normalize-copy";
 
 export type Differentiator = { title: string; body: string };
 
@@ -50,8 +51,8 @@ export async function getHomepage(): Promise<HomepageContent> {
   if (!data) return defaults;
 
   return {
-    heroTagline: data.heroTagline,
-    heroSubheading: data.heroSubheading,
+    heroTagline: normalizeInlineCopy(data.heroTagline),
+    heroSubheading: normalizeInlineCopy(data.heroSubheading),
     heroPrimaryCtaLabel: data.heroPrimaryCtaLabel,
     heroPrimaryCtaHref: data.heroPrimaryCtaHref,
     heroSecondaryCtaLabel: data.heroSecondaryCtaLabel,
