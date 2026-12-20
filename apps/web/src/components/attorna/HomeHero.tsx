@@ -52,8 +52,11 @@ export function HomeHero({
 
       <Container className="relative flex min-h-[min(92vh,52rem)] flex-col justify-center py-20 lg:py-24">
         <div className="home-hero__layout flex w-full flex-col gap-2xl lg:flex-row lg:items-center lg:justify-between lg:gap-4xl">
-          {/* No data-reveal here — transform on the copy column caused crushed width in some browsers */}
-          <div className="home-hero__copy w-full shrink-0 basis-full lg:max-w-[42rem]">
+          <div
+            className="home-hero__copy w-full shrink-0 basis-full lg:max-w-[42rem]"
+            data-reveal
+            style={{ "--i": 0 } as React.CSSProperties}
+          >
             <div className="home-hero__eyebrow inline-flex max-w-full flex-wrap items-center gap-sm rounded-pill border border-on-ground-rule bg-ground-2/60 px-md py-2xs backdrop-blur-sm">
               <span className="h-2 w-2 shrink-0 rounded-full bg-accent-lift" aria-hidden="true" />
               <span className="font-outlier text-xs uppercase tracking-[0.18em] text-on-ground">
@@ -112,23 +115,35 @@ export function HomeHero({
             </div>
           </div>
 
-          <div className="relative hidden w-full max-w-md shrink-0 lg:block lg:w-auto">
+          <div
+            className="relative hidden w-full max-w-md shrink-0 lg:block lg:w-auto"
+            data-reveal
+            style={{ "--i": 1 } as React.CSSProperties}
+          >
             <div className="relative mx-auto aspect-square max-w-[28rem]">
               <div
                 className="absolute inset-4 rounded-card border border-on-ground-rule bg-ground-2/40 backdrop-blur-sm"
                 aria-hidden="true"
               />
               <HeroMark className="relative z-base mx-auto h-full w-full max-w-[22rem] p-xl" />
-              <div className="absolute -bottom-6 -left-6 max-w-[16rem] rounded-card border border-rule bg-paper p-lg shadow-raised">
-                <div className="flex items-center gap-sm">
-                  <Image src="/logo.png" alt="" width={40} height={42} className="h-9 w-auto" />
-                  <p className="text-sm font-medium leading-snug text-ink">{site.tagline}</p>
+              <div className="home-hero__float-card absolute -bottom-6 -left-6 w-[17.5rem] rounded-card border border-rule bg-paper p-lg shadow-raised">
+                <div className="flex items-start gap-sm">
+                  <Image
+                    src="/logo.png"
+                    alt=""
+                    width={40}
+                    height={42}
+                    className="h-9 w-auto shrink-0"
+                  />
+                  <p className="min-w-0 flex-1 text-sm font-medium leading-snug text-ink">
+                    {site.tagline}
+                  </p>
                 </div>
                 <a
                   href={`tel:${site.phoneHref}`}
-                  className="mt-md inline-flex items-center gap-xs text-sm font-semibold text-accent-deep"
+                  className="mt-md inline-flex items-center gap-xs text-sm font-semibold whitespace-nowrap text-accent-deep"
                 >
-                  <Icon name="phone" size={14} />
+                  <Icon name="phone" size={14} className="shrink-0" />
                   <span className="tnum">{site.phone}</span>
                 </a>
               </div>

@@ -464,6 +464,32 @@ html.js [data-rule-draw][data-shown="true"] {
   line-height: 1.35;
 }
 
+/* Hero reveals: opacity only — translateY on the copy column crushed text width in some layouts */
+html.js .home-hero [data-reveal] {
+  transform: none;
+}
+html.js .home-hero [data-reveal][data-shown="true"] {
+  transform: none;
+}
+
+@keyframes hero-card-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+.home-hero__float-card {
+  animation: hero-card-float 5.5s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-hero__float-card {
+    animation: none;
+  }
+}
+
 .footer-brand a {
   width: 100%;
 }
