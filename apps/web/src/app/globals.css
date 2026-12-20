@@ -436,6 +436,47 @@ html.js [data-rule-draw][data-shown="true"] {
    ATTORNA-INSPIRED SURFACES
    ══════════════════════════════════════════════════════════════════════════ */
 
+/* Homepage hero — block layout only; avoid grid minmax(0,*) + text-wrap: pretty crushing copy to ~1ch */
+.home-hero__copy {
+  width: 100%;
+  max-width: 42rem;
+}
+.home-hero__title {
+  display: block;
+  width: 100%;
+  max-width: 42rem;
+  font-variant-ligatures: none;
+  text-wrap: wrap;
+  overflow-wrap: break-word;
+  word-break: normal;
+  white-space: normal;
+}
+.home-hero__lede {
+  display: block;
+  width: 100%;
+  max-width: 40rem;
+  text-wrap: wrap;
+  overflow-wrap: break-word;
+  word-break: normal;
+  white-space: normal;
+}
+.home-hero__eyebrow span:last-child {
+  line-height: 1.35;
+}
+
+.footer-brand a {
+  width: 100%;
+}
+.footer-brand a span {
+  display: block;
+  width: 100%;
+  font-variant-ligatures: none;
+  text-wrap: wrap;
+  word-break: normal;
+  overflow-wrap: break-word;
+  white-space: normal;
+}
+
 .hero-grid {
   background-image:
     linear-gradient(var(--color-on-ground-rule) 1px, transparent 1px),

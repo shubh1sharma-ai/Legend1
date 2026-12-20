@@ -52,7 +52,7 @@ export function Footer({
   return (
     <footer className="bg-ground text-on-ground-2">
       <Container className="grid gap-2xl py-3xl md:grid-cols-2 lg:grid-cols-4">
-        <div className="w-full min-w-[min(100%,18rem)] lg:max-w-sm">
+        <div className="footer-brand w-full lg:max-w-sm">
           <Logo inverted lang={lang} wordmark={wordmark} layout="stacked" />
           <p className="mt-lg max-w-prose text-pretty text-base leading-relaxed text-on-ground-2">
             {site.positioning}

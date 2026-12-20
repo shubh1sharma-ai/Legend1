@@ -51,26 +51,27 @@ export function HomeHero({
       />
 
       <Container className="relative flex min-h-[min(92vh,52rem)] flex-col justify-center py-20 lg:py-24">
-        <div className="grid items-center gap-2xl lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-4xl">
-          <div className="w-full max-w-3xl" data-reveal style={{ "--i": 0 } as React.CSSProperties}>
-            <div className="inline-flex items-center gap-sm rounded-pill border border-on-ground-rule bg-ground-2/60 px-md py-2xs backdrop-blur-sm">
-              <span className="h-2 w-2 rounded-full bg-accent-lift" aria-hidden="true" />
+        <div className="home-hero__layout flex w-full flex-col gap-2xl lg:flex-row lg:items-center lg:justify-between lg:gap-4xl">
+          {/* No data-reveal here — transform on the copy column caused crushed width in some browsers */}
+          <div className="home-hero__copy w-full shrink-0 basis-full lg:max-w-[42rem]">
+            <div className="home-hero__eyebrow inline-flex max-w-full flex-wrap items-center gap-sm rounded-pill border border-on-ground-rule bg-ground-2/60 px-md py-2xs backdrop-blur-sm">
+              <span className="h-2 w-2 shrink-0 rounded-full bg-accent-lift" aria-hidden="true" />
               <span className="font-outlier text-xs uppercase tracking-[0.18em] text-on-ground">
                 {eyebrow}
               </span>
             </div>
 
             <h1
-              className={`mt-xl max-w-2xl text-pretty leading-[1.02] !text-on-ground opsz-display ${headlineSize}`}
+              className={`home-hero__title mt-xl leading-[1.02] !text-on-ground opsz-display ${headlineSize}`}
             >
               {title}
             </h1>
 
-            <p className="mt-lg max-w-2xl text-pretty text-md leading-relaxed !text-on-ground-2 md:text-lg">
+            <p className="home-hero__lede mt-lg text-md leading-relaxed !text-on-ground-2 md:text-lg">
               {subheading}
             </p>
             {extra.trim() ? (
-              <p className="mt-md max-w-2xl text-pretty text-sm leading-relaxed !text-on-ground-2/90 md:text-md">
+              <p className="home-hero__lede mt-md text-sm leading-relaxed !text-on-ground-2/90 md:text-md">
                 {extra}
               </p>
             ) : null}
@@ -111,11 +112,7 @@ export function HomeHero({
             </div>
           </div>
 
-          <div
-            className="relative hidden lg:block"
-            data-reveal
-            style={{ "--i": 1 } as React.CSSProperties}
-          >
+          <div className="relative hidden w-full max-w-md shrink-0 lg:block lg:w-auto">
             <div className="relative mx-auto aspect-square max-w-[28rem]">
               <div
                 className="absolute inset-4 rounded-card border border-on-ground-rule bg-ground-2/40 backdrop-blur-sm"
