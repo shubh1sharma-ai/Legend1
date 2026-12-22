@@ -1,91 +1,32 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useState } from "react";
 
 /**
- * `line-draw` hero mark — Symmetrical Single-Stroke Scales of Justice.
- *
- * Uses native Web Animations API + `path.getTotalLength()` to get the EXACT
- * pixel length of the SVG path directly from the browser rendering engine.
- *
- * This guarantees:
- * 1. Path starts 100% hidden at t=0
- * 2. Draws smoothly in ONE continuous line from 0% to 100% over 8 seconds
- * 3. Never disappears or stays hidden if CSS keyframes fail to load
+ * Scales of justice (tarāzu) — stroke is **visible by default**; line-draw is CSS-only opt-in.
+ * WAAPI + hiding dashoffset first left the mark invisible when animation did not commit.
  */
 export function HeroMark({ className = "" }: { className?: string }) {
-  const pathRef = useRef<SVGPathElement>(null);
+  const [draw, setDraw] = useState(false);
 
   useEffect(() => {
-    const path = pathRef.current;
-    if (!path) return;
-
-    const showFullyDrawn = () => {
-      path.style.strokeDashoffset = "0";
-    };
-
-    const runDraw = () => {
-      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const length = path.getTotalLength();
-
-      if (!length) {
-        showFullyDrawn();
-        return;
-      }
-
-      if (reduced) {
-        path.style.strokeDasharray = `${length}`;
-        showFullyDrawn();
-        return;
-      }
-
-      path.style.strokeDasharray = `${length}`;
-      path.style.strokeDashoffset = `${length}`;
-
-      const animation = path.animate(
-        [{ strokeDashoffset: `${length}` }, { strokeDashoffset: "0" }],
-        {
-          duration: 8000,
-          easing: "cubic-bezier(0.25, 0.1, 0.25, 1)",
-          fill: "forwards",
-          delay: 200,
-        }
-      );
-
-      animation.onfinish = showFullyDrawn;
-      const failsafe = window.setTimeout(showFullyDrawn, 9000);
-
-      return () => {
-        animation.cancel();
-        window.clearTimeout(failsafe);
-      };
-    };
-
-    // getTotalLength() is 0 until the SVG has layout
-    let cleanup: (() => void) | undefined;
-    const frame = requestAnimationFrame(() => {
-      cleanup = runDraw();
-    });
-    return () => {
-      cancelAnimationFrame(frame);
-      cleanup?.();
-    };
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!reduced) setDraw(true);
   }, []);
 
   return (
     <div
       aria-hidden="true"
-      className={`pointer-events-none select-none ${className}`}
+      className={`hero-mark pointer-events-none relative z-10 mx-auto h-full w-full select-none ${draw ? "hero-mark--draw" : ""} ${className}`}
     >
       <svg
         viewBox="0 0 240 260"
-        className="h-full w-full"
+        className="hero-mark__svg h-full w-full drop-shadow-[0_0_12px_oklch(72%_0.12_188_/_0.35)]"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
       >
-        {/* Single continuous unbroken stroke */}
         <path
-          ref={pathRef}
+          pathLength={1}
           className="hero-mark__stroke"
           d="
             M 120 215
@@ -106,22 +47,17 @@ export function HeroMark({ className = "" }: { className?: string }) {
             C 175 60, 145 50, 120 52
             L 120 215
           "
-          stroke="var(--color-accent)"
-          strokeWidth="3.0"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
 
-        {/* Base grounding line */}
         <line
           x1="65"
           y1="240"
           x2="175"
           y2="240"
-          stroke="var(--color-rule-strong)"
-          strokeWidth="0.75"
+          className="hero-mark__base"
           strokeLinecap="round"
-          opacity="0.5"
         />
       </svg>
     </div>

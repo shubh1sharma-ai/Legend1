@@ -12,10 +12,10 @@ function HeroVisual({ site, className = "" }: { site: Site; className?: string }
       className={`home-hero__visual relative mx-auto aspect-square w-full max-w-[18rem] sm:max-w-[22rem] lg:max-w-[28rem] ${className}`}
     >
       <div
-        className="absolute inset-3 rounded-card border border-on-ground-rule bg-ground-2/40 backdrop-blur-sm sm:inset-4"
+        className="absolute inset-3 z-0 rounded-card border border-on-ground-rule bg-ground-2/35 backdrop-blur-sm sm:inset-4"
         aria-hidden="true"
       />
-      <HeroMark className="relative z-base mx-auto h-full w-full max-w-[85%] p-md sm:max-w-[22rem] sm:p-xl" />
+      <HeroMark className="max-w-[85%] p-md sm:max-w-[22rem] sm:p-xl" />
       <div className="home-hero__float-card absolute -bottom-4 left-1/2 w-[min(100%,15.5rem)] -translate-x-1/2 rounded-card border border-rule bg-paper p-md shadow-raised lg:-bottom-6 lg:-left-6 lg:w-[17.5rem] lg:translate-x-0 lg:p-lg">
         <div className="flex items-start gap-sm">
           <Image

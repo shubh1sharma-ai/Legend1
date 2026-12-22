@@ -564,13 +564,32 @@ html.js .home-hero [data-reveal][data-shown="true"] {
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   SVG LINE-DRAW — Scales of Justice (tarāzu) hero mark.
-   WAAPI draw in HeroMark.tsx; stroke visible before JS / if animation fails.
+   SVG — Scales of Justice (tarāzu). Always visible; optional CSS line-draw.
    ══════════════════════════════════════════════════════════════════════════ */
 .hero-mark__stroke {
   stroke: var(--color-accent-lift);
-}
-html:not(.js) .hero-mark__stroke {
-  stroke-dasharray: none;
+  stroke-width: 3.25;
+  stroke-dasharray: 1;
   stroke-dashoffset: 0;
+}
+.hero-mark__base {
+  stroke: var(--color-rule-strong);
+  stroke-width: 0.75;
+  opacity: 0.55;
+}
+@keyframes hero-mark-line-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+html.js .hero-mark--draw .hero-mark__stroke {
+  animation: hero-mark-line-draw 7.5s cubic-bezier(0.25, 0.1, 0.25, 1) 0.15s both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-mark--draw .hero-mark__stroke {
+    animation: none;
+  }
 }
