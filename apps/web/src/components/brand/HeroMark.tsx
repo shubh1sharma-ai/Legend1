@@ -1,32 +1,20 @@
-"use client";
-
-import { useEffect, useState } from "react";
-
 /**
- * Scales of justice (tarāzu) — stroke is **visible by default**; line-draw is CSS-only opt-in.
- * WAAPI + hiding dashoffset first left the mark invisible when animation did not commit.
+ * Scales of justice (tarāzu) — static SVG, SSR-visible (no dash animation).
  */
 export function HeroMark({ className = "" }: { className?: string }) {
-  const [draw, setDraw] = useState(false);
-
-  useEffect(() => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!reduced) setDraw(true);
-  }, []);
-
   return (
     <div
       aria-hidden="true"
-      className={`hero-mark pointer-events-none relative z-10 mx-auto h-full w-full select-none ${draw ? "hero-mark--draw" : ""} ${className}`}
+      className={`hero-mark pointer-events-none absolute inset-4 z-10 sm:inset-5 ${className}`}
     >
       <svg
         viewBox="0 0 240 260"
-        className="hero-mark__svg h-full w-full drop-shadow-[0_0_12px_oklch(72%_0.12_188_/_0.35)]"
+        className="hero-mark__svg h-full w-full"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
+        role="presentation"
       >
         <path
-          pathLength={1}
           className="hero-mark__stroke"
           d="
             M 120 215
@@ -47,17 +35,20 @@ export function HeroMark({ className = "" }: { className?: string }) {
             C 175 60, 145 50, 120 52
             L 120 215
           "
+          stroke="#7ad9cc"
+          strokeWidth={3.5}
           strokeLinecap="round"
           strokeLinejoin="round"
         />
-
         <line
           x1="65"
           y1="240"
           x2="175"
           y2="240"
-          className="hero-mark__base"
+          stroke="#9de8df"
+          strokeWidth={1}
           strokeLinecap="round"
+          opacity={0.65}
         />
       </svg>
     </div>
