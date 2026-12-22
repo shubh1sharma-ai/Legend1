@@ -9,12 +9,8 @@ import type { Site } from "@/lib/data/site";
 function HeroVisual({ site, className = "" }: { site: Site; className?: string }) {
   return (
     <div
-      className={`home-hero__visual relative mx-auto aspect-square w-full min-h-[14rem] min-w-[14rem] max-w-[18rem] sm:max-w-[22rem] lg:max-w-[28rem] ${className}`}
+      className={`home-hero__visual relative mx-auto aspect-[4/5] w-full min-h-[18rem] max-w-[22rem] sm:max-w-[26rem] sm:min-h-[20rem] lg:max-w-[38rem] lg:min-h-[30rem] ${className}`}
     >
-      <div
-        className="absolute inset-3 z-0 rounded-card border border-on-ground-rule bg-ground-2/35 backdrop-blur-sm sm:inset-4"
-        aria-hidden="true"
-      />
       <HeroMark />
       <div className="home-hero__float-card absolute -bottom-4 left-1/2 z-20 w-[min(100%,15.5rem)] -translate-x-1/2 rounded-card border border-rule bg-paper p-md shadow-raised lg:-bottom-6 lg:-left-6 lg:w-[17.5rem] lg:translate-x-0 lg:p-lg">
         <div className="flex items-start gap-sm">
@@ -159,7 +155,7 @@ export function HomeHero({
           </div>
 
           <div
-            className="hidden w-full max-w-md shrink-0 lg:block lg:w-auto"
+            className="hidden w-full max-w-[38rem] shrink-0 lg:block lg:flex-1 lg:justify-self-end"
             data-reveal
             style={{ "--i": 1 } as React.CSSProperties}
           >

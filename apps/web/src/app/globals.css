@@ -564,8 +564,30 @@ html.js .home-hero [data-reveal][data-shown="true"] {
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   SVG — Scales of Justice (tarāzu). Static stroke (see HeroMark.tsx).
+   SVG — Scales of Justice (tarāzu). Full stroke in HTML; line-draw optional.
    ══════════════════════════════════════════════════════════════════════════ */
 .hero-mark__svg {
-  filter: drop-shadow(0 0 10px oklch(72% 0.12 188 / 0.45));
+  filter: drop-shadow(0 0 14px oklch(72% 0.14 188 / 0.5));
+}
+.hero-mark__stroke {
+  stroke-dasharray: none;
+  stroke-dashoffset: 0;
+}
+@keyframes hero-mark-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+/* forwards only — never `both` (that pinned the stroke hidden in production) */
+.hero-mark.is-animating .hero-mark__stroke {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: hero-mark-draw 8s cubic-bezier(0.25, 0.1, 0.25, 1) 0.25s forwards;
+}
+.hero-mark.is-drawn .hero-mark__stroke {
+  stroke-dasharray: none;
+  stroke-dashoffset: 0;
 }
