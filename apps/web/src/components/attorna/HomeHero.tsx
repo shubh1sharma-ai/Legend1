@@ -4,6 +4,41 @@ import { HeroMark } from "@/components/brand/HeroMark";
 import { Icon } from "@/components/ui/Icon";
 import { Container } from "@/components/ui/Container";
 import type { Site } from "@/lib/data/site";
+
+/** Scales-of-justice mark + contact card — shared across breakpoints. */
+function HeroVisual({ site, className = "" }: { site: Site; className?: string }) {
+  return (
+    <div
+      className={`home-hero__visual relative mx-auto aspect-square w-full max-w-[18rem] sm:max-w-[22rem] lg:max-w-[28rem] ${className}`}
+    >
+      <div
+        className="absolute inset-3 rounded-card border border-on-ground-rule bg-ground-2/40 backdrop-blur-sm sm:inset-4"
+        aria-hidden="true"
+      />
+      <HeroMark className="relative z-base mx-auto h-full w-full max-w-[85%] p-md sm:max-w-[22rem] sm:p-xl" />
+      <div className="home-hero__float-card absolute -bottom-4 left-1/2 w-[min(100%,15.5rem)] -translate-x-1/2 rounded-card border border-rule bg-paper p-md shadow-raised lg:-bottom-6 lg:-left-6 lg:w-[17.5rem] lg:translate-x-0 lg:p-lg">
+        <div className="flex items-start gap-sm">
+          <Image
+            src="/logo.png"
+            alt=""
+            width={40}
+            height={42}
+            className="h-9 w-auto shrink-0"
+          />
+          <p className="min-w-0 flex-1 text-sm font-medium leading-snug text-ink">{site.tagline}</p>
+        </div>
+        <a
+          href={`tel:${site.phoneHref}`}
+          className="mt-md inline-flex items-center gap-xs text-sm font-semibold whitespace-nowrap text-accent-deep"
+        >
+          <Icon name="phone" size={14} className="shrink-0" />
+          <span className="tnum">{site.phone}</span>
+        </a>
+      </div>
+    </div>
+  );
+}
+
 export function HomeHero({
   site,
   eyebrow,
@@ -79,6 +114,14 @@ export function HomeHero({
               </p>
             ) : null}
 
+            <div
+              className="mt-xl lg:hidden"
+              data-reveal
+              style={{ "--i": 1 } as React.CSSProperties}
+            >
+              <HeroVisual site={site} />
+            </div>
+
             <div className="mt-2xl flex flex-wrap items-center gap-md">
               <Link
                 href={primaryHref}
@@ -116,38 +159,11 @@ export function HomeHero({
           </div>
 
           <div
-            className="relative hidden w-full max-w-md shrink-0 lg:block lg:w-auto"
+            className="hidden w-full max-w-md shrink-0 lg:block lg:w-auto"
             data-reveal
             style={{ "--i": 1 } as React.CSSProperties}
           >
-            <div className="relative mx-auto aspect-square max-w-[28rem]">
-              <div
-                className="absolute inset-4 rounded-card border border-on-ground-rule bg-ground-2/40 backdrop-blur-sm"
-                aria-hidden="true"
-              />
-              <HeroMark className="relative z-base mx-auto h-full w-full max-w-[22rem] p-xl" />
-              <div className="home-hero__float-card absolute -bottom-6 -left-6 w-[17.5rem] rounded-card border border-rule bg-paper p-lg shadow-raised">
-                <div className="flex items-start gap-sm">
-                  <Image
-                    src="/logo.png"
-                    alt=""
-                    width={40}
-                    height={42}
-                    className="h-9 w-auto shrink-0"
-                  />
-                  <p className="min-w-0 flex-1 text-sm font-medium leading-snug text-ink">
-                    {site.tagline}
-                  </p>
-                </div>
-                <a
-                  href={`tel:${site.phoneHref}`}
-                  className="mt-md inline-flex items-center gap-xs text-sm font-semibold whitespace-nowrap text-accent-deep"
-                >
-                  <Icon name="phone" size={14} className="shrink-0" />
-                  <span className="tnum">{site.phone}</span>
-                </a>
-              </div>
-            </div>
+            <HeroVisual site={site} />
           </div>
         </div>
       </Container>

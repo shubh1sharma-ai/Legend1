@@ -481,6 +481,21 @@ html.js .home-hero [data-reveal][data-shown="true"] {
     transform: translateY(-6px);
   }
 }
+.home-hero__visual {
+  /* Room for float card below the square on small screens */
+  margin-bottom: 2.5rem;
+}
+@media (min-width: 640px) {
+  .home-hero__visual {
+    margin-bottom: 3rem;
+  }
+}
+@media (min-width: 1024px) {
+  .home-hero__visual {
+    margin-bottom: 0;
+  }
+}
+
 .home-hero__float-card {
   animation: hero-card-float 5.5s ease-in-out infinite;
 }
@@ -549,6 +564,13 @@ html.js .home-hero [data-reveal][data-shown="true"] {
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   SVG LINE-DRAW — Scales of Justice hero mark.
-   Handled natively by Web Animations API in HeroMark.tsx.
+   SVG LINE-DRAW — Scales of Justice (tarāzu) hero mark.
+   WAAPI draw in HeroMark.tsx; stroke visible before JS / if animation fails.
    ══════════════════════════════════════════════════════════════════════════ */
+.hero-mark__stroke {
+  stroke: var(--color-accent-lift);
+}
+html:not(.js) .hero-mark__stroke {
+  stroke-dasharray: none;
+  stroke-dashoffset: 0;
+}

@@ -20,32 +20,56 @@ export function HeroMark({ className = "" }: { className?: string }) {
     const path = pathRef.current;
     if (!path) return;
 
-    // Check for reduced motion preference
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) return;
+    const showFullyDrawn = () => {
+      path.style.strokeDashoffset = "0";
+    };
 
-    // Dynamically calculate the EXACT pixel length from the browser engine
-    const length = path.getTotalLength();
+    const runDraw = () => {
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const length = path.getTotalLength();
 
-    // Set initial dasharray and hidden offset
-    path.style.strokeDasharray = `${length}`;
-    path.style.strokeDashoffset = `${length}`;
-
-    // Animate strokeDashoffset from exact length -> 0 over 8 seconds
-    const animation = path.animate(
-      [
-        { strokeDashoffset: `${length}` },
-        { strokeDashoffset: "0" },
-      ],
-      {
-        duration: 8000, // 8 seconds slow, smooth draw
-        easing: "cubic-bezier(0.25, 0.1, 0.25, 1)",
-        fill: "forwards",
-        delay: 200,
+      if (!length) {
+        showFullyDrawn();
+        return;
       }
-    );
 
-    return () => animation.cancel();
+      if (reduced) {
+        path.style.strokeDasharray = `${length}`;
+        showFullyDrawn();
+        return;
+      }
+
+      path.style.strokeDasharray = `${length}`;
+      path.style.strokeDashoffset = `${length}`;
+
+      const animation = path.animate(
+        [{ strokeDashoffset: `${length}` }, { strokeDashoffset: "0" }],
+        {
+          duration: 8000,
+          easing: "cubic-bezier(0.25, 0.1, 0.25, 1)",
+          fill: "forwards",
+          delay: 200,
+        }
+      );
+
+      animation.onfinish = showFullyDrawn;
+      const failsafe = window.setTimeout(showFullyDrawn, 9000);
+
+      return () => {
+        animation.cancel();
+        window.clearTimeout(failsafe);
+      };
+    };
+
+    // getTotalLength() is 0 until the SVG has layout
+    let cleanup: (() => void) | undefined;
+    const frame = requestAnimationFrame(() => {
+      cleanup = runDraw();
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      cleanup?.();
+    };
   }, []);
 
   return (
@@ -62,6 +86,7 @@ export function HeroMark({ className = "" }: { className?: string }) {
         {/* Single continuous unbroken stroke */}
         <path
           ref={pathRef}
+          className="hero-mark__stroke"
           d="
             M 120 215
             C 100 215, 80 222, 80 225
